@@ -162,13 +162,17 @@ function Index() {
         </section>
 
         {/* Live transcript */}
-        {(racing || race.interim) && (
+        {(racing || race.interim || race.spokenSoFar.length > 0) && (
           <section className="rounded-xl border border-border bg-card p-4">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
               Deepgram hears
             </div>
-            <p className="mt-2 font-race text-sm text-foreground">
-              {race.interim || "…listening…"}
+            <p className="mt-2 font-race text-sm leading-relaxed">
+              <span className="text-muted-foreground">
+                {race.spokenSoFar.slice(-12).join(" ")}
+              </span>
+              {race.spokenSoFar.length > 0 && race.interim ? " " : ""}
+              {race.interim && <span className="text-foreground">{race.interim}</span>}
             </p>
           </section>
         )}
