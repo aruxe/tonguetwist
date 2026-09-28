@@ -28,7 +28,7 @@ export function buildWords(text: string): WordState[] {
 export function wordsMatch(a: string, b: string): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  const maxDist = Math.max(a, b).length >= 6 ? 2 : 1;
+  const maxDist = Math.max(a.length, b.length) >= 6 ? 2 : 1;
   return levenshtein(a, b) <= maxDist;
 }
 
