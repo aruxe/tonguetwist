@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SpeakRacer" },
-      { name: "description", content: "TypeRacer for your voice — race famous excerpts with live speech-to-text." },
+      { name: "description", content: "TypeRacer for your voice — race famous quotes with live speech-to-text, a new random quote every race." },
       { name: "author", content: "SpeakRacer" },
       { property: "og:title", content: "Lovable App" },
       { property: "og:description", content: "Lovable Generated Project" },
