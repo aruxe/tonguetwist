@@ -84,14 +84,15 @@ export function useSpeechRace(excerptText: string) {
     [cleanup],
   );
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (textOverride?: string) => {
+    const text = textOverride ?? excerptText;
     setError(null);
-    setWords(buildWords(excerptText));
+    setWords(buildWords(text));
     setSpokenSoFar([]);
     setInterim("");
     setElapsedMs(0);
     finalWordsRef.current = [];
-    targetNormsRef.current = tokenize(excerptText);
+    targetNormsRef.current = tokenize(text);
     setPhase("connecting");
 
     try {
