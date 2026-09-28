@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mic, RotateCcw, Square, Trophy } from "lucide-react";
-import { EXCERPTS } from "@/lib/excerpts";
+import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { computeAccuracy, computeWpm } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
@@ -13,13 +13,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Race against the clock by speaking famous excerpts aloud. Live speech-to-text tracks your words per minute and accuracy.",
+          "Race against the clock by speaking famous quotes aloud. Live speech-to-text tracks your words per minute and accuracy, with a new random quote every race.",
       },
       { property: "og:title", content: "SpeakRacer — TypeRacer for your voice" },
       {
         property: "og:description",
         content:
-          "Race against the clock by speaking famous excerpts aloud. Live speech-to-text tracks your words per minute and accuracy.",
+          "Race against the clock by speaking famous quotes aloud. Live speech-to-text tracks your words per minute and accuracy, with a new random quote every race.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,9 +29,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [excerptId, setExcerptId] = useState(EXCERPTS[0]!.id);
-  const excerpt = EXCERPTS.find((e) => e.id === excerptId)!;
-  const race = useSpeechRace(excerpt.text);
+  const [quote, setQuote] = useState<Quote>(() => pickRandomQuote());
+  const race = useSpeechRace(quote.text);
 
   const correctCount = race.words.filter((w) => w.status === "correct").length;
   const wpm = computeWpm(correctCount, race.elapsedMs);
@@ -41,7 +40,24 @@ function Index() {
   const seconds = (race.elapsedMs / 1000).toFixed(1);
 
   const racing = race.phase === "racing";
+  const connecting = race.phase === "connecting";
   const finished = race.phase === "finished";
+
+  const startRace = () => {
+    if (finished) {
+      const next = pickRandomQuote(quote);
+      setQuote(next);
+      race.start(next.text);
+    } else {
+      race.start(quote.text);
+    }
+  };
+
+  const shuffle = () => {
+    if (racing || connecting) return;
+    setQuote(pickRandomQuote(quote));
+    race.stop();
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,7 +69,7 @@ function Index() {
               Speak<span className="text-primary">Racer</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              TypeRacer, but for your voice. Read the excerpt aloud — fast and
+              TypeRacer, but for your voice. Read the quote aloud — fast and
               clear.
             </p>
           </div>
@@ -65,29 +81,30 @@ function Index() {
           )}
         </header>
 
-        {/* Excerpt picker */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {EXCERPTS.map((e) => (
-            <button
-              key={e.id}
-              onClick={() => setExcerptId(e.id)}
-              disabled={racing}
-              className={cn(
-                "rounded-xl border p-4 text-left transition-colors",
-                e.id === excerptId
-                  ? "border-primary bg-accent"
-                  : "border-border bg-card hover:bg-accent/60",
-                racing && "opacity-50",
-              )}
-            >
-              <div className="text-sm font-semibold leading-tight">
-                {e.title}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">
-                {e.source}
-              </div>
-            </button>
-          ))}
+        {/* Quote info + shuffle */}
+        <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+          <div className="min-w-0">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Quote
+            </div>
+            <div className="mt-1 truncate text-sm font-semibold">
+              {quote.author}
+            </div>
+            <div className="text-xs text-muted-foreground">
+              {race.words.length} words · a new random quote every race
+            </div>
+          </div>
+          <button
+            onClick={shuffle}
+            disabled={racing || connecting}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+              (racing || connecting) && "opacity-50",
+            )}
+          >
+            <Shuffle className="h-4 w-4" />
+            Shuffle
+          </button>
         </section>
 
         {/* Stats bar */}
@@ -140,7 +157,7 @@ function Index() {
             ))}
           </p>
           <div className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
-            {excerpt.title} — {excerpt.source}
+            — {quote.author}
           </div>
         </section>
 
@@ -181,16 +198,12 @@ function Index() {
         <div className="flex justify-center gap-3 pb-8">
           {!racing ? (
             <button
-              onClick={race.start}
-              disabled={race.phase === "connecting"}
+              onClick={startRace}
+              disabled={connecting}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
-              {race.phase === "connecting"
-                ? "Connecting…"
-                : finished
-                  ? "Race again"
-                  : "Start racing"}
+              {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
             </button>
           ) : (
             <button
