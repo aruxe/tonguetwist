@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { useSpeechRace } from "@/lib/use-speech-race";
-import { buildTranscriptDisplay, computeAccuracy, computeWpm } from "@/lib/speech-race";
+import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -168,19 +168,19 @@ function Index() {
               Deepgram hears
             </div>
             {(() => {
+              const all = race.interim
+                ? [...race.spokenSoFar, ...tokenize(race.interim)]
+                : race.spokenSoFar;
               const { accepted, pending } = buildTranscriptDisplay(
                 race.words.map((w) => w.norm),
-                race.spokenSoFar,
+                all,
               );
               const shown = accepted.slice(-12).join(" ");
-              const tail = race.interim || pending;
               return (
                 <p className="mt-2 font-race text-sm leading-relaxed">
                   <span className="text-muted-foreground">{shown}</span>
-                  {shown && tail ? " " : ""}
-                  {race.interim ? (
-                    <span className="text-foreground">{race.interim}</span>
-                  ) : pending ? (
+                  {shown && pending ? " " : ""}
+                  {pending ? (
                     <span className="text-destructive line-through">{pending}</span>
                   ) : null}
                 </p>
