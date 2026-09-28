@@ -55,6 +55,18 @@ export function useSpeechRace(excerptText: string) {
 
   useEffect(() => cleanup, [cleanup]);
 
+  // When the quote changes (or the race resets) while not racing,
+  // rebuild the displayed words for the new text.
+  useEffect(() => {
+    if (phase === "idle") {
+      setWords(buildWords(excerptText));
+      setSpokenSoFar([]);
+      setInterim("");
+      setElapsedMs(0);
+      finalWordsRef.current = [];
+    }
+  }, [excerptText, phase]);
+
   const applyProgress = useCallback(
     (spoken: string[], liveInterim: string) => {
       const all = liveInterim
