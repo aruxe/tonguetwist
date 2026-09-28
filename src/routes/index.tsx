@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [excerptId, setExcerptId] = useState(EXCERPTS[0].id);
+  const [excerptId, setExcerptId] = useState(EXCERPTS[0]!.id);
   const excerpt = EXCERPTS.find((e) => e.id === excerptId)!;
   const race = useSpeechRace(excerpt.text);
 

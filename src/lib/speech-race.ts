@@ -72,16 +72,15 @@ export function matchProgress(
   let wrong = 0;
 
   for (const spoken of spokenWords) {
-    if (cursor >= targetNorms.length) break;
-    if (wordsMatch(spoken, targetNorms[cursor])) {
+    const target = targetNorms[cursor];
+    if (target === undefined) break;
+    if (wordsMatch(spoken, target)) {
       cursor++;
       correct++;
     } else {
       // Allow skipping one word ahead in case STT merged/split something.
-      if (
-        cursor + 1 < targetNorms.length &&
-        wordsMatch(spoken, targetNorms[cursor + 1])
-      ) {
+      const next = targetNorms[cursor + 1];
+      if (next !== undefined && wordsMatch(spoken, next)) {
         wrong++; // skipped word counts as a miss
         cursor += 2;
         correct++;
