@@ -97,6 +97,36 @@ export function matchProgress(
   return { cursor, correct, wrong, done: cursor >= targetNorms.length };
 }
 
+/**
+ * Transcript for display: accepted words build the sentence; a wrong word
+ * occupies a single "pending" slot that gets replaced by the next attempt.
+ */
+export function buildTranscriptDisplay(
+  targetNorms: string[],
+  spokenWords: string[],
+): { accepted: string[]; pending: string | null } {
+  const accepted: string[] = [];
+  let pending: string | null = null;
+  let cursor = 0;
+  for (const spoken of spokenWords) {
+    const target = targetNorms[cursor];
+    if (target === undefined) break;
+    const next = targetNorms[cursor + 1];
+    if (wordsMatch(spoken, target)) {
+      accepted.push(spoken);
+      cursor++;
+      pending = null;
+    } else if (next !== undefined && wordsMatch(spoken, next)) {
+      accepted.push(spoken);
+      cursor += 2;
+      pending = null;
+    } else {
+      pending = spoken;
+    }
+  }
+  return { accepted, pending };
+}
+
 export function computeWpm(correctWords: number, elapsedMs: number): number {
   if (elapsedMs <= 0) return 0;
   return Math.round(correctWords / (elapsedMs / 60000));
