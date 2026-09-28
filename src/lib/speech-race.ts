@@ -1,3 +1,5 @@
+// ============= Full file contents =============
+
 /** Word-level matching logic for the speech race. */
 
 export function tokenize(text: string): string[] {
@@ -24,34 +26,9 @@ export function buildWords(text: string): WordState[] {
   }));
 }
 
-/** Levenshtein-based fuzzy equality tolerant of STT mishearings. */
+/** Strict equality — no fuzzy matching, no tolerance. */
 export function wordsMatch(a: string, b: string): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  // Strict: only tolerate a single-letter spelling variant on long words
-  // (e.g. "colour"/"color"), and the first letter must match.
-  if (Math.min(a.length, b.length) < 7) return false;
-  if (a[0] !== b[0]) return false;
-  return levenshtein(a, b) <= 1;
-}
-
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  let prev: number[] = Array.from({ length: n + 1 }, (_, j) => j);
-  for (let i = 1; i <= m; i++) {
-    const cur: number[] = [i];
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      cur[j] = Math.min(
-        (prev[j] ?? 0) + 1,
-        (cur[j - 1] ?? 0) + 1,
-        (prev[j - 1] ?? 0) + cost,
-      );
-    }
-    prev = cur;
-  }
-  return prev[n] ?? 0;
+  return a === b;
 }
 
 export interface MatchResult {
@@ -64,8 +41,8 @@ export interface MatchResult {
 
 /**
  * Advance the race given all recognized words so far (final + interim).
- * Matching is sequential: each recognized word tries to match the current
- * target word; on match the cursor advances.
+ * Matching is strictly sequential: each recognized word must exactly match
+ * the current target word, in order, or it counts as wrong.
  */
 export function matchProgress(
   targetNorms: string[],
@@ -82,15 +59,7 @@ export function matchProgress(
       cursor++;
       correct++;
     } else {
-      // Allow skipping one word ahead in case STT merged/split something.
-      const next = targetNorms[cursor + 1];
-      if (next !== undefined && wordsMatch(spoken, next)) {
-        wrong++; // skipped word counts as a miss
-        cursor += 2;
-        correct++;
-      } else {
-        wrong++;
-      }
+      wrong++;
     }
   }
 
@@ -111,14 +80,9 @@ export function buildTranscriptDisplay(
   for (const spoken of spokenWords) {
     const target = targetNorms[cursor];
     if (target === undefined) break;
-    const next = targetNorms[cursor + 1];
     if (wordsMatch(spoken, target)) {
       accepted.push(spoken);
       cursor++;
-      pending = null;
-    } else if (next !== undefined && wordsMatch(spoken, next)) {
-      accepted.push(spoken);
-      cursor += 2;
       pending = null;
     } else {
       pending = spoken;
