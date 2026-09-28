@@ -95,22 +95,23 @@ export function useSpeechRace(excerptText: string) {
     setPhase("connecting");
 
     try {
-      const { token } = await getDeepgramToken();
+      const { token, temporary } = await getDeepgramToken();
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
+      // WebM/Opus is a container — Deepgram auto-detects it. Declaring
+      // encoding/sample_rate here makes it treat bytes as raw audio and
+      // return empty transcripts.
       const params = new URLSearchParams({
         model: "nova-3",
         smart_format: "true",
         interim_results: "true",
         punctuate: "true",
-        encoding: "opus",
-        sample_rate: "48000",
       });
       const ws = new WebSocket(
         `wss://api.deepgram.com/v1/listen?${params}`,
-        ["token", token],
+        [temporary ? "bearer" : "token", token],
       );
       wsRef.current = ws;
 
