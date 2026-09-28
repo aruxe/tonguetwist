@@ -1,24 +1,217 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Mic, RotateCcw, Square, Trophy } from "lucide-react";
+import { EXCERPTS } from "@/lib/excerpts";
+import { useSpeechRace } from "@/lib/use-speech-race";
+import { computeAccuracy, computeWpm } from "@/lib/speech-race";
+import { cn } from "@/lib/utils";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "SpeakRacer — TypeRacer for your voice" },
+      {
+        name: "description",
+        content:
+          "Race against the clock by speaking famous excerpts aloud. Live speech-to-text tracks your words per minute and accuracy.",
+      },
+      { property: "og:title", content: "SpeakRacer — TypeRacer for your voice" },
+      {
+        property: "og:description",
+        content:
+          "Race against the clock by speaking famous excerpts aloud. Live speech-to-text tracks your words per minute and accuracy.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [excerptId, setExcerptId] = useState(EXCERPTS[0].id);
+  const excerpt = EXCERPTS.find((e) => e.id === excerptId)!;
+  const race = useSpeechRace(excerpt.text);
+
+  const correctCount = race.words.filter((w) => w.status === "correct").length;
+  const wpm = computeWpm(correctCount, race.elapsedMs);
+  const wrongCount = race.spokenSoFar.length - correctCount;
+  const accuracy = computeAccuracy(correctCount, Math.max(0, wrongCount));
+  const progress = Math.round((correctCount / race.words.length) * 100);
+  const seconds = (race.elapsedMs / 1000).toFixed(1);
+
+  const racing = race.phase === "racing";
+  const finished = race.phase === "finished";
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto flex max-w-4xl flex-col gap-10 px-6 py-10">
+        {/* Header */}
+        <header className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              Speak<span className="text-primary">Racer</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              TypeRacer, but for your voice. Read the excerpt aloud — fast and
+              clear.
+            </p>
+          </div>
+          {racing && (
+            <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-live animate-pulse-live" />
+              <span className="font-race text-sm text-live">LIVE</span>
+            </div>
+          )}
+        </header>
+
+        {/* Excerpt picker */}
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {EXCERPTS.map((e) => (
+            <button
+              key={e.id}
+              onClick={() => setExcerptId(e.id)}
+              disabled={racing}
+              className={cn(
+                "rounded-xl border p-4 text-left transition-colors",
+                e.id === excerptId
+                  ? "border-primary bg-accent"
+                  : "border-border bg-card hover:bg-accent/60",
+                racing && "opacity-50",
+              )}
+            >
+              <div className="text-sm font-semibold leading-tight">
+                {e.title}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {e.source}
+              </div>
+            </button>
+          ))}
+        </section>
+
+        {/* Stats bar */}
+        <section className="grid grid-cols-4 gap-3">
+          {[
+            { label: "WPM", value: String(wpm) },
+            { label: "Accuracy", value: `${accuracy}%` },
+            { label: "Time", value: `${seconds}s` },
+            { label: "Progress", value: `${progress}%` },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="rounded-xl border border-border bg-card p-4 text-center"
+            >
+              <div className="font-race text-2xl font-bold text-primary">
+                {s.value}
+              </div>
+              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+                {s.label}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* Progress bar */}
+        <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        {/* The text to speak */}
+        <section className="rounded-2xl border border-border bg-card p-8">
+          <p className="font-race text-xl leading-relaxed sm:text-2xl">
+            {race.words.map((w, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "transition-colors duration-150",
+                  w.status === "correct" && "text-correct",
+                  w.status === "pending" && "text-muted-foreground",
+                  w.status === "current" &&
+                    "rounded bg-accent px-1 text-foreground animate-caret",
+                )}
+              >
+                {w.word}
+                {i < race.words.length - 1 ? " " : ""}
+              </span>
+            ))}
+          </p>
+          <div className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
+            {excerpt.title} — {excerpt.source}
+          </div>
+        </section>
+
+        {/* Live transcript */}
+        {(racing || race.interim) && (
+          <section className="rounded-xl border border-border bg-card p-4">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Deepgram hears
+            </div>
+            <p className="mt-2 font-race text-sm text-foreground">
+              {race.interim || "…listening…"}
+            </p>
+          </section>
+        )}
+
+        {/* Error */}
+        {race.error && (
+          <section className="rounded-xl border border-destructive bg-card p-4 text-sm text-destructive">
+            {race.error}
+          </section>
+        )}
+
+        {/* Results */}
+        {finished && (
+          <section className="rounded-2xl border border-primary bg-card p-8 text-center">
+            <Trophy className="mx-auto h-10 w-10 text-primary" />
+            <h2 className="mt-3 text-2xl font-bold">Finished!</h2>
+            <p className="mt-2 text-muted-foreground">
+              You spoke {race.words.length} words in {seconds}s at{" "}
+              <span className="font-bold text-primary">{wpm} WPM</span> with{" "}
+              <span className="font-bold text-primary">{accuracy}%</span>{" "}
+              accuracy.
+            </p>
+          </section>
+        )}
+
+        {/* Controls */}
+        <div className="flex justify-center gap-3 pb-8">
+          {!racing ? (
+            <button
+              onClick={race.start}
+              disabled={race.phase === "connecting"}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
+            >
+              <Mic className="h-5 w-5" />
+              {race.phase === "connecting"
+                ? "Connecting…"
+                : finished
+                  ? "Race again"
+                  : "Start racing"}
+            </button>
+          ) : (
+            <button
+              onClick={race.stop}
+              className="inline-flex items-center gap-2 rounded-full bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
+            >
+              <Square className="h-5 w-5" />
+              Stop
+            </button>
+          )}
+          {(finished || race.phase === "error") && (
+            <button
+              onClick={() => race.stop()}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
