@@ -1,0 +1,106 @@
+/** Word-level matching logic for the speech race. */
+
+export function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export interface WordState {
+  word: string; // original display word
+  norm: string; // normalized for matching
+  status: "pending" | "current" | "correct" | "wrong";
+}
+
+export function buildWords(text: string): WordState[] {
+  const display = text.split(/\s+/).filter(Boolean);
+  const norms = tokenize(text);
+  return display.map((word, i) => ({
+    word,
+    norm: norms[i] ?? "",
+    status: i === 0 ? "current" : "pending",
+  }));
+}
+
+/** Levenshtein-based fuzzy equality tolerant of STT mishearings. */
+export function wordsMatch(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const maxDist = Math.max(a, b).length >= 6 ? 2 : 1;
+  return levenshtein(a, b) <= maxDist;
+}
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+export interface MatchResult {
+  /** index of the next word to speak */
+  cursor: number;
+  correct: number;
+  wrong: number;
+  done: boolean;
+}
+
+/**
+ * Advance the race given all recognized words so far (final + interim).
+ * Matching is sequential: each recognized word tries to match the current
+ * target word; on match the cursor advances.
+ */
+export function matchProgress(
+  targetNorms: string[],
+  spokenWords: string[],
+): MatchResult {
+  let cursor = 0;
+  let correct = 0;
+  let wrong = 0;
+
+  for (const spoken of spokenWords) {
+    if (cursor >= targetNorms.length) break;
+    if (wordsMatch(spoken, targetNorms[cursor])) {
+      cursor++;
+      correct++;
+    } else {
+      // Allow skipping one word ahead in case STT merged/split something.
+      if (
+        cursor + 1 < targetNorms.length &&
+        wordsMatch(spoken, targetNorms[cursor + 1])
+      ) {
+        wrong++; // skipped word counts as a miss
+        cursor += 2;
+        correct++;
+      } else {
+        wrong++;
+      }
+    }
+  }
+
+  return { cursor, correct, wrong, done: cursor >= targetNorms.length };
+}
+
+export function computeWpm(correctWords: number, elapsedMs: number): number {
+  if (elapsedMs <= 0) return 0;
+  return Math.round(correctWords / (elapsedMs / 60000));
+}
+
+export function computeAccuracy(correct: number, wrong: number): number {
+  const total = correct + wrong;
+  if (total === 0) return 100;
+  return Math.round((correct / total) * 100);
+}
