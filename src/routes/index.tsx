@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mic, RotateCcw, Shuffled, Square, Trophy } from "lucide-react";
+import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { computeAccuracy, computeWpm } from "@/lib/speech-race";
@@ -102,7 +102,7 @@ function Index() {
               (racing || connecting) && "opacity-50",
             )}
           >
-            <Shuffled className="h-4 w-4" />
+            <Shuffle className="h-4 w-4" />
             Shuffle
           </button>
         </section>
