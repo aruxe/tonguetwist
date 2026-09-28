@@ -105,9 +105,7 @@ export function useSpeechRace(excerptText: string) {
       // return empty transcripts.
       const params = new URLSearchParams({
         model: "nova-3",
-        smart_format: "true",
         interim_results: "true",
-        punctuate: "true",
       });
       const ws = new WebSocket(
         `wss://api.deepgram.com/v1/listen?${params}`,
