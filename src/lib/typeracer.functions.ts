@@ -7,7 +7,7 @@ export interface RemoteText {
 
 /** Fetches a random text (id 1–790) from the TypeRacer API. Retries a few times on missing ids. */
 export const getRandomTypeRacerText = createServerFn({ method: "POST" })
-  .inputValidator((input: { excludeText?: string } | undefined) => input ?? {})
+  .inputValidator((input: { excludeText?: string | undefined } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<RemoteText> => {
     const auth = process.env["TYPERACER_AUTH"];
     if (!auth) throw new Error("TypeRacer access is not configured.");
