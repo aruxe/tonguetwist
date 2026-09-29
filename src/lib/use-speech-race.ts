@@ -24,19 +24,28 @@ export function useSpeechRace(excerptText: string) {
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [countdown, setCountdown] = useState<number | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const startTimeRef = useRef<number>(0);
   const timerRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<number | null>(null);
   const finalWordsRef = useRef<string[]>([]);
   const targetNormsRef = useRef<string[]>(tokenize(excerptText));
+  const connectionReadyRef = useRef(false);
+  const countdownDoneRef = useRef(false);
+  const raceBegunRef = useRef(false);
 
   const cleanup = useCallback(() => {
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+    if (countdownTimerRef.current) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
     }
     recorderRef.current?.state !== "inactive" && recorderRef.current?.stop();
     recorderRef.current = null;
@@ -51,6 +60,10 @@ export function useSpeechRace(excerptText: string) {
       }
       wsRef.current = null;
     }
+    setCountdown(null);
+    connectionReadyRef.current = false;
+    countdownDoneRef.current = false;
+    raceBegunRef.current = false;
   }, []);
 
   useEffect(() => cleanup, [cleanup]);
@@ -96,6 +109,38 @@ export function useSpeechRace(excerptText: string) {
     [cleanup],
   );
 
+  /** Begin the timed race — only once both the countdown and the connection are ready. */
+  const beginRace = useCallback(() => {
+    if (
+      raceBegunRef.current ||
+      !connectionReadyRef.current ||
+      !countdownDoneRef.current
+    ) {
+      return;
+    }
+    const stream = streamRef.current;
+    const ws = wsRef.current;
+    if (!stream || !ws) return;
+    raceBegunRef.current = true;
+
+    const recorder = new MediaRecorder(stream, {
+      mimeType: "audio/webm;codecs=opus",
+    });
+    recorderRef.current = recorder;
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) {
+        ws.send(e.data);
+      }
+    };
+    recorder.start(250);
+
+    startTimeRef.current = Date.now();
+    setPhase("racing");
+    timerRef.current = window.setInterval(() => {
+      setElapsedMs(Date.now() - startTimeRef.current);
+    }, 200);
+  }, []);
+
   const start = useCallback(async (textOverride?: string) => {
     const text = textOverride ?? excerptText;
     setError(null);
@@ -105,7 +150,30 @@ export function useSpeechRace(excerptText: string) {
     setElapsedMs(0);
     finalWordsRef.current = [];
     targetNormsRef.current = tokenize(text);
+    connectionReadyRef.current = false;
+    countdownDoneRef.current = false;
+    raceBegunRef.current = false;
     setPhase("connecting");
+
+    // 4-second countdown; the mic connection wakes up in parallel. The race
+    // timer starts only once BOTH the countdown has run out and the
+    // Deepgram connection is live.
+    let remaining = 4;
+    setCountdown(remaining);
+    countdownTimerRef.current = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        setCountdown(remaining);
+        return;
+      }
+      if (countdownTimerRef.current) {
+        window.clearInterval(countdownTimerRef.current);
+        countdownTimerRef.current = null;
+      }
+      setCountdown(null);
+      countdownDoneRef.current = true;
+      beginRace();
+    }, 1000);
 
     try {
       const { token, temporary } = await getDeepgramToken();
@@ -127,22 +195,8 @@ export function useSpeechRace(excerptText: string) {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        const recorder = new MediaRecorder(stream, {
-          mimeType: "audio/webm;codecs=opus",
-        });
-        recorderRef.current = recorder;
-        recorder.ondataavailable = (e) => {
-          if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) {
-            ws.send(e.data);
-          }
-        };
-        recorder.start(250);
-
-        startTimeRef.current = Date.now();
-        setPhase("racing");
-        timerRef.current = window.setInterval(() => {
-          setElapsedMs(Date.now() - startTimeRef.current);
-        }, 200);
+        connectionReadyRef.current = true;
+        beginRace();
       };
 
       ws.onmessage = (event) => {
@@ -173,13 +227,12 @@ export function useSpeechRace(excerptText: string) {
 
       ws.onclose = (e) => {
         setPhase((p) => {
-          if (p === "connecting" || p === "racing") {
-            if (p === "connecting") {
-              setError(
-                `Deepgram closed the connection (${e.code}). Check your API key.`,
-              );
-              return "error";
-            }
+          if (p === "connecting") {
+            setError(
+              `Deepgram closed the connection (${e.code}). Check your API key.`,
+            );
+            cleanup();
+            return "error";
           }
           return p;
         });
@@ -191,12 +244,22 @@ export function useSpeechRace(excerptText: string) {
       setPhase("error");
       cleanup();
     }
-  }, [excerptText, applyProgress, cleanup]);
+  }, [excerptText, applyProgress, cleanup, beginRace]);
 
   const stop = useCallback(() => {
     cleanup();
     setPhase("idle");
   }, [cleanup]);
 
-  return { phase, words, interim, error, elapsedMs, start, stop, spokenSoFar };
+  return {
+    phase,
+    words,
+    interim,
+    error,
+    elapsedMs,
+    countdown,
+    start,
+    stop,
+    spokenSoFar,
+  };
 }
