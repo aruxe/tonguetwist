@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { pickRandomQuote, type Quote } from "@/lib/quotes";
+import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,24 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [quote, setQuote] = useState<Quote>(() => pickRandomQuote());
+  const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
+
+  const fetchNext = async (current?: Quote): Promise<Quote> => {
+    setLoadingText(true);
+    try {
+      return await getRandomTypeRacerText({ data: { excludeText: current?.text } });
+    } catch {
+      return pickRandomQuote(current);
+    } finally {
+      setLoadingText(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNext().then(setQuote);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const correctCount = race.words.filter((w) => w.status === "correct").length;
   const wpm = computeWpm(correctCount, race.elapsedMs);
@@ -41,12 +59,12 @@ function Index() {
   const seconds = (race.elapsedMs / 1000).toFixed(1);
 
   const racing = race.phase === "racing";
-  const connecting = race.phase === "connecting";
+  const connecting = race.phase === "connecting" || loadingText;
   const finished = race.phase === "finished";
 
-  const startRace = () => {
+  const startRace = async () => {
     if (finished) {
-      const next = pickRandomQuote(quote);
+      const next = await fetchNext(quote);
       setQuote(next);
       race.start(next.text);
     } else {
@@ -54,10 +72,10 @@ function Index() {
     }
   };
 
-  const shuffle = () => {
+  const shuffle = async () => {
     if (racing || connecting) return;
-    setQuote(pickRandomQuote(quote));
     race.stop();
+    setQuote(await fetchNext(quote));
   };
 
   return (
