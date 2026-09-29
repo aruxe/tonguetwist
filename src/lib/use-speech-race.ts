@@ -196,8 +196,12 @@ export function useSpeechRace(excerptText: string) {
     try {
       const { token, temporary } = await getDeepgramToken();
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
+      // Reuse the stream requested on page entry; only re-ask if it ended.
+      let stream = streamRef.current;
+      if (!stream || !stream.active) {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        streamRef.current = stream;
+      }
 
       // WebM/Opus is a container — Deepgram auto-detects it. Declaring
       // encoding/sample_rate here makes it treat bytes as raw audio and
