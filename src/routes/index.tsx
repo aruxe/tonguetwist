@@ -211,8 +211,24 @@ function Index() {
         )}
 
         {/* Controls */}
-        <div className="flex justify-center gap-3 pb-8">
-          {!racing ? (
+        <div className="flex items-center justify-center gap-3 pb-8">
+          {race.countdown !== null ? (
+            <>
+              <div className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-primary-foreground">
+                <span className="animate-pulse font-race text-3xl font-bold leading-none">
+                  {race.countdown}
+                </span>
+                <span className="text-base font-semibold">Get ready…</span>
+              </div>
+              <button
+                onClick={race.stop}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+              >
+                <Square className="h-4 w-4" />
+                Cancel
+              </button>
+            </>
+          ) : !racing ? (
             <button
               onClick={startRace}
               disabled={connecting}
