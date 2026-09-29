@@ -5,6 +5,7 @@ import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
+import { RaceTrack } from "@/components/RaceTrack";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -129,13 +130,14 @@ function Index() {
           ))}
         </section>
 
-        {/* Progress bar */}
-        <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full bg-primary transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        {/* Race track */}
+        <RaceTrack
+          phase={race.phase}
+          elapsedMs={race.elapsedMs}
+          correctCount={correctCount}
+          totalWords={race.words.length}
+          wpm={wpm}
+        />
 
         {/* The text to speak */}
         <section className="rounded-2xl border border-border bg-card p-8">
