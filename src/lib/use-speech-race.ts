@@ -38,6 +38,26 @@ export function useSpeechRace(excerptText: string) {
   const countdownDoneRef = useRef(false);
   const raceBegunRef = useRef(false);
 
+  // Ask for the mic as soon as the page loads so the permission prompt
+  // appears on entry, not when the race starts. The stream is kept warm
+  // and reused for every race.
+  useEffect(() => {
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        streamRef.current = stream;
+      })
+      .catch(() => {
+        setError(
+          "Microphone access was denied. Allow it in your browser settings and reload.",
+        );
+      });
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
   const cleanup = useCallback(() => {
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
@@ -49,8 +69,6 @@ export function useSpeechRace(excerptText: string) {
     }
     recorderRef.current?.state !== "inactive" && recorderRef.current?.stop();
     recorderRef.current = null;
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
     if (wsRef.current) {
       try {
         wsRef.current.send(JSON.stringify({ type: "CloseStream" }));
