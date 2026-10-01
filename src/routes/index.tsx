@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -34,6 +35,15 @@ function Index() {
   const [quote, setQuote] = useState<Quote>(() => pickRandomQuote());
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
+  const [reportWord, setReportWord] = useState<string | null>(null);
+  const [reportStatus, setReportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const submitReport = async () => {
+    if (!reportWord) return;
+    setReportStatus("sending");
+    const { error } = await supabase.from("keyterms").insert({ term: reportWord.slice(0, 100) });
+    setReportStatus(error ? "error" : "sent");
+  };
 
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     setLoadingText(true);
@@ -163,8 +173,14 @@ function Index() {
             {race.words.map((w, i) => (
               <span
                 key={i}
+                onClick={() => {
+                  if (racing || race.countdown !== null) return;
+                  setReportWord(w.word.replace(/[^\p{L}\p{N}'-]/gu, "") || w.word);
+                  setReportStatus("idle");
+                }}
                 className={cn(
                   "transition-colors duration-150",
+                  !racing && race.countdown === null && "cursor-pointer hover:underline",
                   w.status === "correct" && "text-correct",
                   w.status === "pending" && "text-muted-foreground",
                   w.status === "current" &&
@@ -176,8 +192,40 @@ function Index() {
               </span>
             ))}
           </p>
-          <div className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
-            — {quote.author}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
+            <span>— {quote.author}</span>
+            {reportWord ? (
+              <span className="flex items-center gap-2">
+                {reportStatus === "sent" ? (
+                  <span className="text-correct">Reported “{reportWord}” — thanks!</span>
+                ) : (
+                  <>
+                    <span>
+                      Report “<span className="text-foreground">{reportWord}</span>”?
+                    </span>
+                    <button
+                      onClick={submitReport}
+                      disabled={reportStatus === "sending"}
+                      className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+                    >
+                      <Flag className="h-3 w-3" />
+                      {reportStatus === "sending" ? "Sending…" : "Report"}
+                    </button>
+                    {reportStatus === "error" && (
+                      <span className="text-destructive">Failed, try again</span>
+                    )}
+                  </>
+                )}
+                <button
+                  onClick={() => setReportWord(null)}
+                  className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent"
+                >
+                  {reportStatus === "sent" ? "Close" : "Cancel"}
+                </button>
+              </span>
+            ) : (
+              !racing && <span className="text-xs">Tip: click a word to report it</span>
+            )}
           </div>
         </section>
 
