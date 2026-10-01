@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
+import { checkKeyterm, reportKeyterm } from "@/lib/keyterms.functions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { pickRandomQuote, QUOTES, type Quote } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -43,14 +51,34 @@ function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
-  const [reportWord, setReportWord] = useState<string | null>(null);
-  const [reportStatus, setReportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTerm, setReportTerm] = useState("");
+  const [reportStatus, setReportStatus] = useState<
+    "idle" | "checking" | "sending" | "sent" | "duplicate" | "error"
+  >("idle");
+
+  const openReport = () => {
+    setReportTerm("");
+    setReportStatus("idle");
+    setReportOpen(true);
+  };
 
   const submitReport = async () => {
-    if (!reportWord) return;
-    setReportStatus("sending");
-    const { error } = await supabase.from("keyterms").insert({ term: reportWord.slice(0, 100) });
-    setReportStatus(error ? "error" : "sent");
+    const term = reportTerm.trim().slice(0, 100);
+    if (!term || reportStatus === "checking" || reportStatus === "sending") return;
+    setReportStatus("checking");
+    try {
+      const { exists } = await checkKeyterm({ data: { term } });
+      if (exists) {
+        setReportStatus("duplicate");
+        return;
+      }
+      setReportStatus("sending");
+      const result = await reportKeyterm({ data: { term } });
+      setReportStatus(result.ok ? "sent" : result.reason === "duplicate" ? "duplicate" : "error");
+    } catch {
+      setReportStatus("error");
+    }
   };
 
   const fetchNext = async (current?: Quote): Promise<Quote> => {
