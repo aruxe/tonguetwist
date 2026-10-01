@@ -13,17 +13,38 @@ export function tokenize(text: string): string[] {
 export interface WordState {
   word: string; // original display word
   norm: string; // normalized for matching
+  sep: string; // separator rendered after this word ("" inside hyphenated words)
   status: "pending" | "current" | "correct" | "wrong";
 }
 
+/**
+ * One WordState per matchable token, so display stays aligned with
+ * tokenize(text). Hyphenated words ("well-known") become "well-" + "known".
+ */
 export function buildWords(text: string): WordState[] {
-  const display = text.split(/\s+/).filter(Boolean);
-  const norms = tokenize(text);
-  return display.map((word, i) => ({
-    word,
-    norm: norms[i] ?? "",
-    status: i === 0 ? "current" : "pending",
-  }));
+  const out: WordState[] = [];
+  const chunks = text.split(/\s+/).filter(Boolean);
+  let prefix = "";
+  for (const chunk of chunks) {
+    const pieces = chunk.split(/(?<=[^a-z0-9'\s])(?=[a-z0-9'])/i);
+    for (const piece of pieces) {
+      const toks = tokenize(piece);
+      if (toks.length === 0) {
+        const last = out[out.length - 1];
+        if (last && last.sep === "" ) last.word += piece;
+        else prefix += piece;
+        continue;
+      }
+      out.push({ word: prefix + piece, norm: toks.join(" "), sep: "", status: "pending" });
+      prefix = "";
+    }
+    const last = out[out.length - 1];
+    if (last) last.sep = " ";
+  }
+  const last = out[out.length - 1];
+  if (last) last.sep = "";
+  if (out[0]) out[0].status = "current";
+  return out;
 }
 
 /** Strict equality — no fuzzy matching, no tolerance. */
