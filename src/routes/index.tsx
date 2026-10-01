@@ -192,7 +192,7 @@ function Index() {
                     w.status === "correct" && "text-correct",
                     w.status === "pending" && "text-muted-foreground",
                     w.status === "current" &&
-                      "rounded bg-accent px-1 text-foreground animate-caret",
+                      "rounded bg-accent text-foreground animate-caret",
                   )}
                 >
                   {w.word}
