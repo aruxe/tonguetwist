@@ -136,16 +136,48 @@ export function buildTranscriptDisplay(
   const accepted: string[] = [];
   let pending: string | null = null;
   let cursor = 0;
-  for (const spoken of spokenWords) {
+  for (let i = 0; i < spokenWords.length; i++) {
+    const spoken = spokenWords[i]!;
     const target = targetNorms[cursor];
     if (target === undefined) break;
+
     if (wordsMatch(spoken, target)) {
       accepted.push(spoken);
       cursor++;
       pending = null;
-    } else {
-      pending = spoken;
+      continue;
     }
+
+    let consumed = 0;
+    for (let k = 2; k <= MAX_JOIN && cursor + k <= targetNorms.length; k++) {
+      if (wordsMatch(spoken, targetNorms.slice(cursor, cursor + k).join(" "))) {
+        consumed = k;
+        break;
+      }
+    }
+    if (consumed > 0) {
+      accepted.push(...targetNorms.slice(cursor, cursor + consumed));
+      cursor += consumed;
+      pending = null;
+      continue;
+    }
+
+    let spokenUsed = 0;
+    for (let j = 2; j <= MAX_JOIN && i + j <= spokenWords.length; j++) {
+      if (wordsMatch(spokenWords.slice(i, i + j).join(" "), target)) {
+        spokenUsed = j;
+        break;
+      }
+    }
+    if (spokenUsed > 0) {
+      accepted.push(target);
+      i += spokenUsed - 1;
+      cursor++;
+      pending = null;
+      continue;
+    }
+
+    pending = spoken;
   }
   return { accepted, pending };
 }
