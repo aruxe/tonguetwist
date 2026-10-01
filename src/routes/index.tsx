@@ -179,23 +179,24 @@ function Index() {
         <section className="rounded-2xl border border-border bg-card p-8">
           <p className="font-race text-xl leading-relaxed sm:text-2xl">
             {race.words.map((w, i) => (
-              <span
-                key={i}
-                onClick={() => {
-                  if (racing || race.countdown !== null) return;
-                  setReportWord(w.word.replace(/[^\p{L}\p{N}'-]/gu, "") || w.word);
-                  setReportStatus("idle");
-                }}
-                className={cn(
-                  "transition-colors duration-150",
-                  !racing && race.countdown === null && "cursor-pointer hover:underline",
-                  w.status === "correct" && "text-correct",
-                  w.status === "pending" && "text-muted-foreground",
-                  w.status === "current" &&
-                    "rounded bg-accent px-1 text-foreground animate-caret",
-                )}
-              >
-                {w.word}
+              <span key={i}>
+                <span
+                  onClick={() => {
+                    if (racing || race.countdown !== null) return;
+                    setReportWord(w.word.replace(/[^\p{L}\p{N}'-]/gu, "") || w.word);
+                    setReportStatus("idle");
+                  }}
+                  className={cn(
+                    "transition-colors duration-150",
+                    !racing && race.countdown === null && "cursor-pointer hover:underline",
+                    w.status === "correct" && "text-correct",
+                    w.status === "pending" && "text-muted-foreground",
+                    w.status === "current" &&
+                      "rounded bg-accent px-1 text-foreground animate-caret",
+                  )}
+                >
+                  {w.word}
+                </span>
                 {w.sep}
               </span>
             ))}
