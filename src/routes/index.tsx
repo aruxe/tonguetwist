@@ -225,38 +225,13 @@ function Index() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
             <span>— {quote.author}</span>
-            {reportWord ? (
-              <span className="flex items-center gap-2">
-                {reportStatus === "sent" ? (
-                  <span className="text-correct">Reported “{reportWord}” — thanks!</span>
-                ) : (
-                  <>
-                    <span>
-                      Report “<span className="text-foreground">{reportWord}</span>”?
-                    </span>
-                    <button
-                      onClick={submitReport}
-                      disabled={reportStatus === "sending"}
-                      className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground disabled:opacity-60"
-                    >
-                      <Flag className="h-3 w-3" />
-                      {reportStatus === "sending" ? "Sending…" : "Report"}
-                    </button>
-                    {reportStatus === "error" && (
-                      <span className="text-destructive">Failed, try again</span>
-                    )}
-                  </>
-                )}
-                <button
-                  onClick={() => setReportWord(null)}
-                  className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent"
-                >
-                  {reportStatus === "sent" ? "Close" : "Cancel"}
-                </button>
-              </span>
-            ) : (
-              !racing && <span className="text-xs">Tip: click a word to report it</span>
-            )}
+            <button
+              onClick={openReport}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-accent"
+            >
+              <Flag className="h-3 w-3" />
+              Report a word
+            </button>
           </div>
         </section>
 
