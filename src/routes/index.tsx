@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { pickRandomQuote, type Quote } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 
 export const Route = createFileRoute("/")({
+  loader: () => requireSiteUnlocked(),
   head: () => ({
     meta: [
       { title: "SpeakRacer — TypeRacer for your voice" },

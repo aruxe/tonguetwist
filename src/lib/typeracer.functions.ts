@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { assertUnlocked } from "./gate.server";
 
 export interface RemoteText {
   author: string;
@@ -9,6 +10,7 @@ export interface RemoteText {
 export const getRandomTypeRacerText = createServerFn({ method: "POST" })
   .inputValidator((input: { excludeText?: string | undefined } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<RemoteText> => {
+    await assertUnlocked();
     const auth = process.env["TYPERACER_AUTH"];
     if (!auth) throw new Error("TypeRacer access is not configured.");
     for (let attempt = 0; attempt < 5; attempt++) {
