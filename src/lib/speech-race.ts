@@ -79,15 +79,47 @@ export function matchProgress(
   let correct = 0;
   let wrong = 0;
 
-  for (const spoken of spokenWords) {
+  for (let i = 0; i < spokenWords.length; i++) {
+    const spoken = spokenWords[i]!;
     const target = targetNorms[cursor];
     if (target === undefined) break;
+
     if (wordsMatch(spoken, target)) {
       cursor++;
       correct++;
-    } else {
-      wrong++;
+      continue;
     }
+
+    // One spoken word covering several target tokens ("timelines" = "time lines").
+    let consumed = 0;
+    for (let k = 2; k <= MAX_JOIN && cursor + k <= targetNorms.length; k++) {
+      if (wordsMatch(spoken, targetNorms.slice(cursor, cursor + k).join(" "))) {
+        consumed = k;
+        break;
+      }
+    }
+    if (consumed > 0) {
+      cursor += consumed;
+      correct += consumed;
+      continue;
+    }
+
+    // Several spoken words covering one target token ("time" + "lines" = "timelines").
+    let spokenUsed = 0;
+    for (let j = 2; j <= MAX_JOIN && i + j <= spokenWords.length; j++) {
+      if (wordsMatch(spokenWords.slice(i, i + j).join(" "), target)) {
+        spokenUsed = j;
+        break;
+      }
+    }
+    if (spokenUsed > 0) {
+      i += spokenUsed - 1;
+      cursor++;
+      correct++;
+      continue;
+    }
+
+    wrong++;
   }
 
   return { cursor, correct, wrong, done: cursor >= targetNorms.length };
