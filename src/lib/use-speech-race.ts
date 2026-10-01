@@ -1,11 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getDeepgramToken } from "./deepgram.functions";
+import stopwordsRaw from "./stopwords.txt?raw";
 import {
   buildWords,
   matchProgress,
   tokenize,
   type WordState,
 } from "./speech-race";
+
+const STOPWORDS = new Set(
+  stopwordsRaw
+    .split(/\r?\n/)
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+/** Unique excerpt words minus stopwords, capped at Deepgram's 100-keyterm limit. */
+function buildKeyterms(text: string): string[] {
+  const seen = new Set<string>();
+  for (const word of tokenize(text)) {
+    if (!STOPWORDS.has(word)) seen.add(word);
+    if (seen.size >= 100) break;
+  }
+  return [...seen];
+}
 
 export type RacePhase = "idle" | "connecting" | "racing" | "finished" | "error";
 
@@ -210,6 +228,10 @@ export function useSpeechRace(excerptText: string) {
         model: "nova-3",
         interim_results: "true",
       });
+      // Boost recognition of the excerpt's own words (minus stopwords).
+      for (const term of buildKeyterms(text)) {
+        params.append("keyterm", term);
+      }
       const ws = new WebSocket(
         `wss://api.deepgram.com/v1/listen?${params}`,
         [temporary ? "bearer" : "token", token],
