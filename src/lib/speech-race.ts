@@ -47,10 +47,16 @@ export function buildWords(text: string): WordState[] {
   return out;
 }
 
-/** Strict equality — no fuzzy matching, no tolerance. */
+/**
+ * Strict equality — no fuzzy matching — except that spacing inside a word
+ * is ignored: "timelines" matches "time lines" and vice versa.
+ */
 export function wordsMatch(a: string, b: string): boolean {
-  return a === b;
+  return a === b || a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
 }
+
+/** Max tokens to join when testing split/merged word equivalences. */
+const MAX_JOIN = 3;
 
 export interface MatchResult {
   /** index of the next word to speak */
