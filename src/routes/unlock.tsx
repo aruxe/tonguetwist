@@ -39,7 +39,7 @@ function Unlock() {
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center">
         <Lock className="mx-auto h-8 w-8 text-primary" />
         <h1 className="mt-3 text-2xl font-bold">
-          Speak<span className="text-primary">Racer</span>
+          Hello
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">Enter the password to continue.</p>
         <input
