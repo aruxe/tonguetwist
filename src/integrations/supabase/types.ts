@@ -14,7 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      keyterms: {
+        Row: {
+          created_at: string
+          id: string
+          term: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          term?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
