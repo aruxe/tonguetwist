@@ -172,7 +172,7 @@ function Index() {
                 )}
               >
                 {w.word}
-                {i < race.words.length - 1 ? " " : ""}
+                {w.sep}
               </span>
             ))}
           </p>
