@@ -17,7 +17,7 @@ function makeBots(): Bot[] {
   const count = 2 + Math.round(Math.random()); // 2–3 bots
   return Array.from({ length: count }, (_, i) => ({
     name: names[i] ?? `Bot ${i + 1}`,
-    wpm: Math.round(90 + Math.random() * 90), // 90–180 WPM
+    wpm: Math.round(50 + Math.random() * 50), // 50–100 WPM
     color: BOT_COLORS[i] ?? "text-muted-foreground",
   }));
 }
