@@ -48,11 +48,12 @@ export function buildWords(text: string): WordState[] {
 }
 
 /**
- * Strict equality — no fuzzy matching — except that spacing inside a word
- * is ignored: "timelines" matches "time lines" and vice versa.
+ * Strict equality — no fuzzy matching — except that spacing and apostrophes
+ * are ignored: "timelines" matches "time lines", and "guy's" matches "guys".
  */
 export function wordsMatch(a: string, b: string): boolean {
-  return a === b || a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
+  const strip = (s: string) => s.replace(/[\s']+/g, "");
+  return a === b || strip(a) === strip(b);
 }
 
 /** Max tokens to join when testing split/merged word equivalences. */
