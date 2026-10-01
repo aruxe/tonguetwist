@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { pickRandomQuote, type Quote } from "@/lib/quotes";
+import { requireSiteUnlocked } from "@/lib/gate.functions";
+import { pickRandomQuote, QUOTES, type Quote } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
@@ -10,6 +11,13 @@ import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 
 export const Route = createFileRoute("/")({
+  loader: () => requireSiteUnlocked(),
+  errorComponent: ({ reset }) => (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
+      <p>Something went wrong loading SpeakRacer.</p>
+      <button onClick={() => { reset(); window.location.reload(); }} className="rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground">Try again</button>
+    </div>
+  ),
   head: () => ({
     meta: [
       { title: "SpeakRacer — TypeRacer for your voice" },
@@ -32,7 +40,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>(() => pickRandomQuote());
+  const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
   const [reportWord, setReportWord] = useState<string | null>(null);

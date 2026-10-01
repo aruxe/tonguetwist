@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { assertUnlocked } from "./gate.server";
 
 /**
  * Mints a short-lived Deepgram token so the browser can open a streaming
@@ -11,6 +12,7 @@ import { createServerFn } from "@tanstack/react-start";
  */
 export const getDeepgramToken = createServerFn({ method: "POST" }).handler(
   async () => {
+    await assertUnlocked();
     const apiKey = process.env["DEEPGRAM_API_KEY"];
     if (!apiKey) {
       throw new Error(
