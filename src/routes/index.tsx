@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
+import { checkKeyterm, reportKeyterm } from "@/lib/keyterms.functions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { pickRandomQuote, QUOTES, type Quote } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -43,14 +51,34 @@ function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
-  const [reportWord, setReportWord] = useState<string | null>(null);
-  const [reportStatus, setReportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTerm, setReportTerm] = useState("");
+  const [reportStatus, setReportStatus] = useState<
+    "idle" | "checking" | "sending" | "sent" | "duplicate" | "error"
+  >("idle");
+
+  const openReport = () => {
+    setReportTerm("");
+    setReportStatus("idle");
+    setReportOpen(true);
+  };
 
   const submitReport = async () => {
-    if (!reportWord) return;
-    setReportStatus("sending");
-    const { error } = await supabase.from("keyterms").insert({ term: reportWord.slice(0, 100) });
-    setReportStatus(error ? "error" : "sent");
+    const term = reportTerm.trim().slice(0, 100);
+    if (!term || reportStatus === "checking" || reportStatus === "sending") return;
+    setReportStatus("checking");
+    try {
+      const { exists } = await checkKeyterm({ data: { term } });
+      if (exists) {
+        setReportStatus("duplicate");
+        return;
+      }
+      setReportStatus("sending");
+      const result = await reportKeyterm({ data: { term } });
+      setReportStatus(result.ok ? "sent" : result.reason === "duplicate" ? "duplicate" : "error");
+    } catch {
+      setReportStatus("error");
+    }
   };
 
   const fetchNext = async (current?: Quote): Promise<Quote> => {
@@ -181,14 +209,8 @@ function Index() {
             {race.words.map((w, i) => (
               <span key={i}>
                 <span
-                  onClick={() => {
-                    if (racing || race.countdown !== null) return;
-                    setReportWord(w.word.replace(/[^\p{L}\p{N}'-]/gu, "") || w.word);
-                    setReportStatus("idle");
-                  }}
                   className={cn(
                     "transition-colors duration-150",
-                    !racing && race.countdown === null && "cursor-pointer hover:underline",
                     w.status === "correct" && "text-correct",
                     w.status === "pending" && "text-muted-foreground",
                     w.status === "current" &&
@@ -203,38 +225,13 @@ function Index() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
             <span>— {quote.author}</span>
-            {reportWord ? (
-              <span className="flex items-center gap-2">
-                {reportStatus === "sent" ? (
-                  <span className="text-correct">Reported “{reportWord}” — thanks!</span>
-                ) : (
-                  <>
-                    <span>
-                      Report “<span className="text-foreground">{reportWord}</span>”?
-                    </span>
-                    <button
-                      onClick={submitReport}
-                      disabled={reportStatus === "sending"}
-                      className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground disabled:opacity-60"
-                    >
-                      <Flag className="h-3 w-3" />
-                      {reportStatus === "sending" ? "Sending…" : "Report"}
-                    </button>
-                    {reportStatus === "error" && (
-                      <span className="text-destructive">Failed, try again</span>
-                    )}
-                  </>
-                )}
-                <button
-                  onClick={() => setReportWord(null)}
-                  className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent"
-                >
-                  {reportStatus === "sent" ? "Close" : "Cancel"}
-                </button>
-              </span>
-            ) : (
-              !racing && <span className="text-xs">Tip: click a word to report it</span>
-            )}
+            <button
+              onClick={openReport}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-accent"
+            >
+              <Flag className="h-3 w-3" />
+              Report a word
+            </button>
           </div>
         </section>
 
@@ -334,6 +331,74 @@ function Index() {
           )}
         </div>
       </div>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report a word</DialogTitle>
+            <DialogDescription>
+              Flag a word that should be reviewed. Each word can only be reported once.
+            </DialogDescription>
+          </DialogHeader>
+          {reportStatus === "sent" ? (
+            <p className="text-sm text-correct">
+              Reported “{reportTerm.trim()}” — thanks!
+            </p>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitReport();
+              }}
+              className="flex flex-col gap-3"
+            >
+              <Input
+                value={reportTerm}
+                onChange={(e) => {
+                  setReportTerm(e.target.value);
+                  setReportStatus("idle");
+                }}
+                placeholder="Type the word…"
+                maxLength={100}
+                autoFocus
+              />
+              {reportStatus === "duplicate" && (
+                <p className="text-sm text-destructive">
+                  “{reportTerm.trim()}” has already been reported.
+                </p>
+              )}
+              {reportStatus === "error" && (
+                <p className="text-sm text-destructive">Something went wrong, try again.</p>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-accent"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    !reportTerm.trim() ||
+                    reportStatus === "checking" ||
+                    reportStatus === "sending"
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  {reportStatus === "checking"
+                    ? "Checking…"
+                    : reportStatus === "sending"
+                      ? "Sending…"
+                      : "Report"}
+                </button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
