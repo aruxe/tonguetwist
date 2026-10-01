@@ -209,14 +209,8 @@ function Index() {
             {race.words.map((w, i) => (
               <span key={i}>
                 <span
-                  onClick={() => {
-                    if (racing || race.countdown !== null) return;
-                    setReportWord(w.word.replace(/[^\p{L}\p{N}'-]/gu, "") || w.word);
-                    setReportStatus("idle");
-                  }}
                   className={cn(
                     "transition-colors duration-150",
-                    !racing && race.countdown === null && "cursor-pointer hover:underline",
                     w.status === "correct" && "text-correct",
                     w.status === "pending" && "text-muted-foreground",
                     w.status === "current" &&
