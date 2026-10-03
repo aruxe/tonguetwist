@@ -49,6 +49,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
+  const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
   const [reportOpen, setReportOpen] = useState(false);
@@ -82,13 +83,35 @@ function Index() {
   };
 
   const fetchNext = async (current?: Quote): Promise<Quote> => {
+    if (source === "quotes") return pickFrom(QUOTES, current);
+    if (source === "twisters") return pickFrom(TONGUE_TWISTERS, current);
     setLoadingText(true);
     try {
       return await getRandomTypeRacerText({ data: { excludeText: current?.text } });
     } catch {
-      return pickRandomQuote(current);
+      return pickFrom(QUOTES, current);
     } finally {
       setLoadingText(false);
+    }
+  };
+
+  const changeSource = (next: TextSource) => {
+    if (next === source || racing || connecting) return;
+    race.stop();
+    setSource(next);
+    setQuote(
+      next === "twisters"
+        ? pickFrom(TONGUE_TWISTERS)
+        : next === "quotes"
+          ? pickFrom(QUOTES)
+          : quote,
+    );
+    if (next === "typeracer") {
+      setLoadingText(true);
+      getRandomTypeRacerText({ data: {} })
+        .then(setQuote)
+        .catch(() => setQuote(pickFrom(QUOTES)))
+        .finally(() => setLoadingText(false));
     }
   };
 
