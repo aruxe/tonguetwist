@@ -173,26 +173,46 @@ function Index() {
         <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Quote
+              Text
             </div>
             <div className="mt-1 truncate text-sm font-semibold">
               {quote.author}
             </div>
             <div className="text-xs text-muted-foreground">
-              {race.words.length} words · a new random quote every race
+              {race.words.length} words · a new random text every race
             </div>
           </div>
-          <button
-            onClick={shuffle}
-            disabled={racing || connecting}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-              (racing || connecting) && "opacity-50",
-            )}
-          >
-            <Shuffle className="h-4 w-4" />
-            Shuffle
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="flex rounded-full border border-border p-1">
+              {TEXT_SOURCES.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => changeSource(s.id)}
+                  disabled={racing || connecting}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                    source === s.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                    (racing || connecting) && "opacity-50",
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={shuffle}
+              disabled={racing || connecting}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                (racing || connecting) && "opacity-50",
+              )}
+            >
+              <Shuffle className="h-4 w-4" />
+              Shuffle
+            </button>
+          </div>
         </section>
 
         {/* Stats bar */}
