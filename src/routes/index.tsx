@@ -43,36 +43,6 @@ function Index() {
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportTerm, setReportTerm] = useState("");
-  const [reportStatus, setReportStatus] = useState<
-    "idle" | "checking" | "sending" | "sent" | "duplicate" | "error"
-  >("idle");
-
-  const openReport = () => {
-    setReportTerm("");
-    setReportStatus("idle");
-    setReportOpen(true);
-  };
-
-  const submitReport = async () => {
-    const term = reportTerm.trim().slice(0, 100);
-    if (!term || reportStatus === "checking" || reportStatus === "sending") return;
-    setReportStatus("checking");
-    try {
-      const { exists } = await checkKeyterm({ data: { term } });
-      if (exists) {
-        setReportStatus("duplicate");
-        return;
-      }
-      setReportStatus("sending");
-      const result = await reportKeyterm({ data: { term } });
-      setReportStatus(result.ok ? "sent" : result.reason === "duplicate" ? "duplicate" : "error");
-    } catch {
-      setReportStatus("error");
-    }
-  };
-
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
     if (source === "twisters") return pickFrom(TONGUE_TWISTERS, current);
