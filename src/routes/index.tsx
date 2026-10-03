@@ -1,16 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
-import { checkKeyterm, reportKeyterm } from "@/lib/keyterms.functions";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { pickFrom, QUOTES, TONGUE_TWISTERS, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
