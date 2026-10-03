@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { pickRandomQuote, QUOTES, type Quote } from "@/lib/quotes";
+import { pickFrom, QUOTES, TONGUE_TWISTERS, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
