@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { pickRandomQuote, QUOTES, type Quote } from "@/lib/quotes";
+import { pickFrom, QUOTES, TONGUE_TWISTERS, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
@@ -49,6 +49,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
+  const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
   const [reportOpen, setReportOpen] = useState(false);
@@ -82,13 +83,35 @@ function Index() {
   };
 
   const fetchNext = async (current?: Quote): Promise<Quote> => {
+    if (source === "quotes") return pickFrom(QUOTES, current);
+    if (source === "twisters") return pickFrom(TONGUE_TWISTERS, current);
     setLoadingText(true);
     try {
       return await getRandomTypeRacerText({ data: { excludeText: current?.text } });
     } catch {
-      return pickRandomQuote(current);
+      return pickFrom(QUOTES, current);
     } finally {
       setLoadingText(false);
+    }
+  };
+
+  const changeSource = (next: TextSource) => {
+    if (next === source || racing || connecting) return;
+    race.stop();
+    setSource(next);
+    setQuote(
+      next === "twisters"
+        ? pickFrom(TONGUE_TWISTERS)
+        : next === "quotes"
+          ? pickFrom(QUOTES)
+          : quote,
+    );
+    if (next === "typeracer") {
+      setLoadingText(true);
+      getRandomTypeRacerText({ data: {} })
+        .then(setQuote)
+        .catch(() => setQuote(pickFrom(QUOTES)))
+        .finally(() => setLoadingText(false));
     }
   };
 
@@ -150,26 +173,46 @@ function Index() {
         <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Quote
+              Text
             </div>
             <div className="mt-1 truncate text-sm font-semibold">
               {quote.author}
             </div>
             <div className="text-xs text-muted-foreground">
-              {race.words.length} words · a new random quote every race
+              {race.words.length} words · a new random text every race
             </div>
           </div>
-          <button
-            onClick={shuffle}
-            disabled={racing || connecting}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-              (racing || connecting) && "opacity-50",
-            )}
-          >
-            <Shuffle className="h-4 w-4" />
-            Shuffle
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="flex rounded-full border border-border p-1">
+              {TEXT_SOURCES.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => changeSource(s.id)}
+                  disabled={racing || connecting}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                    source === s.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                    (racing || connecting) && "opacity-50",
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={shuffle}
+              disabled={racing || connecting}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                (racing || connecting) && "opacity-50",
+              )}
+            >
+              <Shuffle className="h-4 w-4" />
+              Shuffle
+            </button>
+          </div>
         </section>
 
         {/* Stats bar */}
