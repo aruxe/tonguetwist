@@ -1,16 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
-import { checkKeyterm, reportKeyterm } from "@/lib/keyterms.functions";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { pickFrom, QUOTES, TONGUE_TWISTERS, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -52,36 +43,6 @@ function Index() {
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const race = useSpeechRace(quote.text);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportTerm, setReportTerm] = useState("");
-  const [reportStatus, setReportStatus] = useState<
-    "idle" | "checking" | "sending" | "sent" | "duplicate" | "error"
-  >("idle");
-
-  const openReport = () => {
-    setReportTerm("");
-    setReportStatus("idle");
-    setReportOpen(true);
-  };
-
-  const submitReport = async () => {
-    const term = reportTerm.trim().slice(0, 100);
-    if (!term || reportStatus === "checking" || reportStatus === "sending") return;
-    setReportStatus("checking");
-    try {
-      const { exists } = await checkKeyterm({ data: { term } });
-      if (exists) {
-        setReportStatus("duplicate");
-        return;
-      }
-      setReportStatus("sending");
-      const result = await reportKeyterm({ data: { term } });
-      setReportStatus(result.ok ? "sent" : result.reason === "duplicate" ? "duplicate" : "error");
-    } catch {
-      setReportStatus("error");
-    }
-  };
-
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
     if (source === "twisters") return pickFrom(TONGUE_TWISTERS, current);
@@ -268,13 +229,6 @@ function Index() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
             <span>— {quote.author}</span>
-            <button
-              onClick={openReport}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-accent"
-            >
-              <Flag className="h-3 w-3" />
-              Report a word
-            </button>
           </div>
         </section>
 
@@ -375,73 +329,6 @@ function Index() {
         </div>
       </div>
 
-      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Report a word</DialogTitle>
-            <DialogDescription>
-              Flag a word that should be reviewed. Each word can only be reported once.
-            </DialogDescription>
-          </DialogHeader>
-          {reportStatus === "sent" ? (
-            <p className="text-sm text-correct">
-              Reported “{reportTerm.trim()}” — thanks!
-            </p>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitReport();
-              }}
-              className="flex flex-col gap-3"
-            >
-              <Input
-                value={reportTerm}
-                onChange={(e) => {
-                  setReportTerm(e.target.value);
-                  setReportStatus("idle");
-                }}
-                placeholder="Type the word…"
-                maxLength={100}
-                autoFocus
-              />
-              {reportStatus === "duplicate" && (
-                <p className="text-sm text-destructive">
-                  “{reportTerm.trim()}” has already been reported.
-                </p>
-              )}
-              {reportStatus === "error" && (
-                <p className="text-sm text-destructive">Something went wrong, try again.</p>
-              )}
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setReportOpen(false)}
-                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-accent"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={
-                    !reportTerm.trim() ||
-                    reportStatus === "checking" ||
-                    reportStatus === "sending"
-                  }
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                >
-                  <Flag className="h-3.5 w-3.5" />
-                  {reportStatus === "checking"
-                    ? "Checking…"
-                    : reportStatus === "sending"
-                      ? "Sending…"
-                      : "Report"}
-                </button>
-              </div>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
