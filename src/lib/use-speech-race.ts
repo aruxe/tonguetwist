@@ -178,11 +178,10 @@ export function useSpeechRace(excerptText: string) {
     };
     recorder.start(250);
 
-    startTimeRef.current = Date.now();
+    // startTimeRef stays 0 until the first correct word is recognized
+    // (see applyProgress) — the race clock starts on first speech.
+    startTimeRef.current = 0;
     setPhase("racing");
-    timerRef.current = window.setInterval(() => {
-      setElapsedMs(Date.now() - startTimeRef.current);
-    }, 200);
   }, []);
 
   const start = useCallback(async (textOverride?: string, useKeyterms = true) => {
