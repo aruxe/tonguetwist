@@ -38,8 +38,24 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  const started = phase === "racing" || phase === "finished";
-  const minutes = started ? elapsedMs / 60000 : 0;
+  // Bots run on their own clock from the moment the race goes live,
+  // independent of when the player starts speaking.
+  const [botMs, setBotMs] = useState(0);
+  useEffect(() => {
+    if (phase !== "racing") {
+      if (phase !== "finished") setBotMs(0);
+      return;
+    }
+    const t0 = Date.now();
+    setBotMs(0);
+    const id = window.setInterval(() => setBotMs(Date.now() - t0), 200);
+    return () => {
+      window.clearInterval(id);
+      setBotMs(Date.now() - t0);
+    };
+  }, [phase]);
+
+  const minutes = botMs / 60000;
   const playerPct = totalWords ? (correctCount / totalWords) * 100 : 0;
   const finished = phase === "finished";
 
@@ -51,9 +67,10 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
 
   const place = useMemo(() => {
     if (!finished) return null;
-    return 1 + botState.filter((b) => b.finishMs < elapsedMs).length;
+    return 1 + botState.filter((b) => b.finishMs < botMs).length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished, elapsedMs, bots]);
+  }, [finished, botMs, bots]);
+  void elapsedMs;
 
   const lanes = [
     { name: "You", pct: playerPct, color: "text-primary", wpm, you: true },
