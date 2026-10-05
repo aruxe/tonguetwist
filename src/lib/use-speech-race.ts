@@ -123,6 +123,14 @@ export function useSpeechRace(excerptText: string) {
         : spoken;
       const result = matchProgress(targetNormsRef.current, all);
 
+      // The clock starts on the first correctly matched word, not at "GO".
+      if (result.cursor > 0 && startTimeRef.current === 0) {
+        startTimeRef.current = Date.now();
+        timerRef.current = window.setInterval(() => {
+          setElapsedMs(Date.now() - startTimeRef.current);
+        }, 200);
+      }
+
       setWords((prev) =>
         prev.map((w, i) => ({
           ...w,
