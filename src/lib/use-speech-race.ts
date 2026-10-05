@@ -123,6 +123,14 @@ export function useSpeechRace(excerptText: string) {
         : spoken;
       const result = matchProgress(targetNormsRef.current, all);
 
+      // The clock starts on the first correctly matched word, not at "GO".
+      if (result.cursor > 0 && startTimeRef.current === 0) {
+        startTimeRef.current = Date.now();
+        timerRef.current = window.setInterval(() => {
+          setElapsedMs(Date.now() - startTimeRef.current);
+        }, 200);
+      }
+
       setWords((prev) =>
         prev.map((w, i) => ({
           ...w,
@@ -170,11 +178,10 @@ export function useSpeechRace(excerptText: string) {
     };
     recorder.start(250);
 
-    startTimeRef.current = Date.now();
+    // startTimeRef stays 0 until the first correct word is recognized
+    // (see applyProgress) — the race clock starts on first speech.
+    startTimeRef.current = 0;
     setPhase("racing");
-    timerRef.current = window.setInterval(() => {
-      setElapsedMs(Date.now() - startTimeRef.current);
-    }, 200);
   }, []);
 
   const start = useCallback(async (textOverride?: string, useKeyterms = true) => {
