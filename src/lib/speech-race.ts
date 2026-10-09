@@ -53,8 +53,13 @@ export function buildWords(text: string): WordState[] {
  * and a trailing "ing" also matches "in" ("blowing" matches "blowin'").
  */
 export function wordsMatch(a: string, b: string): boolean {
-  const strip = (s: string) =>
-    s.replace(/[\s']+/g, "").replace(/ing$/, "in");
+  const strip = (s: string) => {
+    const t = s
+      .replace(/[\s']+/g, "")
+      .replace(/ing$/, "in");
+    // "'cause" and "because" are the same word
+    return t === "cause" ? "because" : t;
+  };
   return a === b || strip(a) === strip(b);
 }
 
