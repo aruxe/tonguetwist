@@ -6,7 +6,7 @@ import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/l
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { getRandomTongueTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
-import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
+import { computeAccuracy, computeWpm } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 
@@ -233,33 +233,6 @@ function Index() {
           </div>
         </section>
 
-        {/* Live transcript */}
-        {(racing || race.interim || race.spokenSoFar.length > 0) && (
-          <section className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Deepgram hears
-            </div>
-            {(() => {
-              const all = race.interim
-                ? [...race.spokenSoFar, ...tokenize(race.interim)]
-                : race.spokenSoFar;
-              const { accepted, pending } = buildTranscriptDisplay(
-                race.words.map((w) => w.norm),
-                all,
-              );
-              const shown = accepted.slice(-12).join(" ");
-              return (
-                <p className="mt-2 font-race text-sm leading-relaxed">
-                  <span className="text-muted-foreground">{shown}</span>
-                  {shown && pending ? " " : ""}
-                  {pending ? (
-                    <span className="text-destructive line-through">{pending}</span>
-                  ) : null}
-                </p>
-              );
-            })()}
-          </section>
-        )}
 
         {/* Error */}
         {race.error && (
