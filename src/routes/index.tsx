@@ -43,7 +43,6 @@ function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
-  const [keytermsOn, setKeytermsOn] = useState(true);
   const race = useSpeechRace(quote.text);
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
@@ -98,9 +97,9 @@ function Index() {
     if (finished) {
       const next = await fetchNext(quote);
       setQuote(next);
-      race.start(next.text, keytermsOn);
+      race.start(next.text);
     } else {
-      race.start(quote.text, keytermsOn);
+      race.start(quote.text);
     }
   };
 
@@ -164,20 +163,6 @@ function Index() {
                 </button>
               ))}
             </div>
-            <button
-              onClick={() => setKeytermsOn((v) => !v)}
-              disabled={racing || connecting}
-              title="Boost recognition of the text's words (minus stopwords)"
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                keytermsOn
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground hover:text-foreground",
-                (racing || connecting) && "opacity-50",
-              )}
-            >
-              Keyterms {keytermsOn ? "on" : "off"}
-            </button>
             <button
               onClick={shuffle}
               disabled={racing || connecting}

@@ -184,7 +184,7 @@ export function useSpeechRace(excerptText: string) {
     setPhase("racing");
   }, []);
 
-  const start = useCallback(async (textOverride?: string, useKeyterms = true) => {
+  const start = useCallback(async (textOverride?: string) => {
     const text = textOverride ?? excerptText;
     setError(null);
     setWords(buildWords(text));
@@ -236,10 +236,8 @@ export function useSpeechRace(excerptText: string) {
         interim_results: "true",
       });
       // Boost recognition of the excerpt's own words (minus stopwords).
-      if (useKeyterms) {
-        for (const term of buildKeyterms(text)) {
-          params.append("keyterm", term);
-        }
+      for (const term of buildKeyterms(text)) {
+        params.append("keyterm", term);
       }
       const ws = new WebSocket(
         `wss://api.deepgram.com/v1/listen?${params}`,
