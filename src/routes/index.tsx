@@ -189,7 +189,7 @@ function Index() {
         )}
 
         {/* Controls */}
-        <div className="flex items-center justify-center gap-3 pb-8">
+        <div className="flex items-center justify-center gap-3">
           {race.countdown !== null ? (
             <>
               <div className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-primary-foreground">
