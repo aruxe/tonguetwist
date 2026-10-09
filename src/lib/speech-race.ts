@@ -49,10 +49,12 @@ export function buildWords(text: string): WordState[] {
 
 /**
  * Strict equality — no fuzzy matching — except that spacing and apostrophes
- * are ignored: "timelines" matches "time lines", and "guy's" matches "guys".
+ * are ignored ("timelines" matches "time lines", "guy's" matches "guys"),
+ * and a trailing "ing" also matches "in" ("blowing" matches "blowin'").
  */
 export function wordsMatch(a: string, b: string): boolean {
-  const strip = (s: string) => s.replace(/[\s']+/g, "");
+  const strip = (s: string) =>
+    s.replace(/[\s']+/g, "").replace(/ing$/, "in");
   return a === b || strip(a) === strip(b);
 }
 
