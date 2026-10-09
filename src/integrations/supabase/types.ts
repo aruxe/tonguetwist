@@ -32,6 +32,27 @@ export type Database = {
         }
         Relationships: []
       }
+      tongue_twisters: {
+        Row: {
+          char_count: number
+          created_at: string
+          id: string
+          text: string
+        }
+        Insert: {
+          char_count: number
+          created_at?: string
+          id?: string
+          text: string
+        }
+        Update: {
+          char_count?: number
+          created_at?: string
+          id?: string
+          text?: string
+        }
+        Relationships: []
+      }
       typeracer_texts: {
         Row: {
           author: string | null
