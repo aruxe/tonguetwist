@@ -14,24 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      keyterms: {
-        Row: {
-          created_at: string
-          id: string
-          term: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          term: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          term?: string
-        }
-        Relationships: []
-      }
       tongue_twisters: {
         Row: {
           char_count: number

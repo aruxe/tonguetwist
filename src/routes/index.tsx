@@ -131,6 +131,110 @@ function Index() {
           )}
         </header>
 
+
+        {/* Race track */}
+        <RaceTrack
+          phase={race.phase}
+          elapsedMs={race.elapsedMs}
+          correctCount={correctCount}
+          totalWords={race.words.length}
+          wpm={wpm}
+        />
+
+        {/* The text to speak */}
+        <section className="rounded-2xl border border-border bg-card p-8">
+          <p className="font-race text-xl leading-relaxed sm:text-2xl">
+            {race.words.map((w, i) => (
+              <span key={i}>
+                <span
+                  className={cn(
+                    "transition-colors duration-150",
+                    w.status === "correct" && "text-correct",
+                    w.status === "pending" && "text-muted-foreground",
+                    w.status === "current" &&
+                      "rounded bg-accent text-foreground animate-caret",
+                  )}
+                >
+                  {w.word}
+                </span>
+                {w.sep}
+              </span>
+            ))}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
+            <span>— {quote.author}</span>
+          </div>
+        </section>
+
+
+        {/* Error */}
+        {race.error && (
+          <section className="rounded-xl border border-destructive bg-card p-4 text-sm text-destructive">
+            {race.error}
+          </section>
+        )}
+
+        {/* Results */}
+        {finished && (
+          <section className="rounded-2xl border border-primary bg-card p-8 text-center">
+            <Trophy className="mx-auto h-10 w-10 text-primary" />
+            <h2 className="mt-3 text-2xl font-bold">Finished!</h2>
+            <p className="mt-2 text-muted-foreground">
+              You spoke {race.words.length} words in {seconds}s at{" "}
+              <span className="font-bold text-primary">{wpm} WPM</span> with{" "}
+              <span className="font-bold text-primary">{accuracy}%</span>{" "}
+              accuracy.
+            </p>
+          </section>
+        )}
+
+        {/* Controls */}
+        <div className="flex items-center justify-center gap-3">
+          {race.countdown !== null ? (
+            <>
+              <div className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-primary-foreground">
+                <span className="animate-pulse font-race text-3xl font-bold leading-none">
+                  {race.countdown}
+                </span>
+                <span className="text-base font-semibold">Get ready…</span>
+              </div>
+              <button
+                onClick={race.stop}
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+              >
+                <Square className="h-4 w-4" />
+                Cancel
+              </button>
+            </>
+          ) : !racing ? (
+            <button
+              onClick={startRace}
+              disabled={connecting}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
+            >
+              <Mic className="h-5 w-5" />
+              {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
+            </button>
+          ) : (
+            <button
+              onClick={race.stop}
+              className="inline-flex items-center gap-2 rounded-full bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
+            >
+              <Square className="h-5 w-5" />
+              Stop
+            </button>
+          )}
+          {(finished || race.phase === "error") && (
+            <button
+              onClick={() => race.stop()}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </button>
+          )}
+        </div>
+
         {/* Quote info + shuffle */}
         <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0">
@@ -198,110 +302,8 @@ function Index() {
             </div>
           ))}
         </section>
-
-        {/* Race track */}
-        <RaceTrack
-          phase={race.phase}
-          elapsedMs={race.elapsedMs}
-          correctCount={correctCount}
-          totalWords={race.words.length}
-          wpm={wpm}
-        />
-
-        {/* The text to speak */}
-        <section className="rounded-2xl border border-border bg-card p-8">
-          <p className="font-race text-xl leading-relaxed sm:text-2xl">
-            {race.words.map((w, i) => (
-              <span key={i}>
-                <span
-                  className={cn(
-                    "transition-colors duration-150",
-                    w.status === "correct" && "text-correct",
-                    w.status === "pending" && "text-muted-foreground",
-                    w.status === "current" &&
-                      "rounded bg-accent text-foreground animate-caret",
-                  )}
-                >
-                  {w.word}
-                </span>
-                {w.sep}
-              </span>
-            ))}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
-            <span>— {quote.author}</span>
-          </div>
-        </section>
-
-
-        {/* Error */}
-        {race.error && (
-          <section className="rounded-xl border border-destructive bg-card p-4 text-sm text-destructive">
-            {race.error}
-          </section>
-        )}
-
-        {/* Results */}
-        {finished && (
-          <section className="rounded-2xl border border-primary bg-card p-8 text-center">
-            <Trophy className="mx-auto h-10 w-10 text-primary" />
-            <h2 className="mt-3 text-2xl font-bold">Finished!</h2>
-            <p className="mt-2 text-muted-foreground">
-              You spoke {race.words.length} words in {seconds}s at{" "}
-              <span className="font-bold text-primary">{wpm} WPM</span> with{" "}
-              <span className="font-bold text-primary">{accuracy}%</span>{" "}
-              accuracy.
-            </p>
-          </section>
-        )}
-
-        {/* Controls */}
-        <div className="flex items-center justify-center gap-3 pb-8">
-          {race.countdown !== null ? (
-            <>
-              <div className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-primary-foreground">
-                <span className="animate-pulse font-race text-3xl font-bold leading-none">
-                  {race.countdown}
-                </span>
-                <span className="text-base font-semibold">Get ready…</span>
-              </div>
-              <button
-                onClick={race.stop}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
-              >
-                <Square className="h-4 w-4" />
-                Cancel
-              </button>
-            </>
-          ) : !racing ? (
-            <button
-              onClick={startRace}
-              disabled={connecting}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
-            >
-              <Mic className="h-5 w-5" />
-              {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
-            </button>
-          ) : (
-            <button
-              onClick={race.stop}
-              className="inline-flex items-center gap-2 rounded-full bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
-            >
-              <Square className="h-5 w-5" />
-              Stop
-            </button>
-          )}
-          {(finished || race.phase === "error") && (
-            <button
-              onClick={() => race.stop()}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Reset
-            </button>
-          )}
-        </div>
       </div>
+
 
     </div>
   );
