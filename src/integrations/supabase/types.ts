@@ -32,6 +32,51 @@ export type Database = {
         }
         Relationships: []
       }
+      typeracer_texts: {
+        Row: {
+          author: string | null
+          contributor: string | null
+          created_at: string
+          fetched_ok: boolean
+          language: string | null
+          length: number | null
+          max_skill: number | null
+          min_skill: number | null
+          text: string | null
+          tid: number
+          title: string | null
+          type: string | null
+        }
+        Insert: {
+          author?: string | null
+          contributor?: string | null
+          created_at?: string
+          fetched_ok?: boolean
+          language?: string | null
+          length?: number | null
+          max_skill?: number | null
+          min_skill?: number | null
+          text?: string | null
+          tid: number
+          title?: string | null
+          type?: string | null
+        }
+        Update: {
+          author?: string | null
+          contributor?: string | null
+          created_at?: string
+          fetched_ok?: boolean
+          language?: string | null
+          length?: number | null
+          max_skill?: number | null
+          min_skill?: number | null
+          text?: string | null
+          tid?: number
+          title?: string | null
+          type?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
