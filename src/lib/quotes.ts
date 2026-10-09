@@ -1,5 +1,4 @@
 import quotesData from "./quotes.json";
-import tongueTwistersData from "./tongue-twisters.json";
 
 export interface Quote {
   author: string;
@@ -15,10 +14,6 @@ export const TEXT_SOURCES: { id: TextSource; label: string }[] = [
 ];
 
 export const QUOTES = [...(quotesData as Quote[])];
-
-export const TONGUE_TWISTERS: Quote[] = (tongueTwistersData as string[]).map(
-  (text) => ({ author: "Tongue twister", text }),
-);
 
 export function pickRandomQuote(exclude?: Quote): Quote {
   return pickFrom(QUOTES, exclude);

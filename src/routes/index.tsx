@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
-import { pickFrom, QUOTES, TONGUE_TWISTERS, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
+import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
+import { getRandomTongueTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
@@ -46,10 +47,11 @@ function Index() {
   const race = useSpeechRace(quote.text);
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
-    if (source === "twisters") return pickFrom(TONGUE_TWISTERS, current);
     setLoadingText(true);
     try {
-      return await getRandomTypeRacerText({ data: { excludeText: current?.text } });
+      return source === "twisters"
+        ? await getRandomTongueTwister({ data: { excludeText: current?.text } })
+        : await getRandomTypeRacerText({ data: { excludeText: current?.text } });
     } catch {
       return pickFrom(QUOTES, current);
     } finally {
@@ -61,16 +63,15 @@ function Index() {
     if (next === source || racing || connecting) return;
     race.stop();
     setSource(next);
-    setQuote(
-      next === "twisters"
-        ? pickFrom(TONGUE_TWISTERS)
-        : next === "quotes"
-          ? pickFrom(QUOTES)
-          : quote,
-    );
-    if (next === "typeracer") {
+    if (next === "quotes") {
+      setQuote(pickFrom(QUOTES));
+    } else {
       setLoadingText(true);
-      getRandomTypeRacerText({ data: {} })
+      const load =
+        next === "twisters"
+          ? getRandomTongueTwister({ data: {} })
+          : getRandomTypeRacerText({ data: {} });
+      load
         .then(setQuote)
         .catch(() => setQuote(pickFrom(QUOTES)))
         .finally(() => setLoadingText(false));
