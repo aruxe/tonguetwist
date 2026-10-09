@@ -6,7 +6,7 @@ import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/l
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { getRandomTongueTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
-import { buildTranscriptDisplay, computeAccuracy, computeWpm, tokenize } from "@/lib/speech-race";
+import { computeAccuracy, computeWpm } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 
