@@ -1,6 +1,7 @@
 // ============= Full file contents =============
 
 /** Word-level matching logic for the speech race. */
+import { toWords } from "number-to-words";
 
 export function tokenize(text: string): string[] {
   return text
@@ -55,7 +56,11 @@ export function buildWords(text: string): WordState[] {
 export function wordsMatch(a: string, b: string): boolean {
   const strip = (s: string) => {
     const t = s
-      .replace(/[\s']+/g, "")
+      // digits become words, so "20" matches "twenty"
+      .replace(/\d+/g, (d) =>
+        d.length <= 15 ? toWords(Number(d)) : d,
+      )
+      .replace(/[^a-z0-9]+/g, "")
       .replace(/ing$/, "in");
     // "'cause" and "because" are the same word
     return t === "cause" ? "because" : t;
@@ -64,7 +69,7 @@ export function wordsMatch(a: string, b: string): boolean {
 }
 
 /** Max tokens to join when testing split/merged word equivalences. */
-const MAX_JOIN = 3;
+const MAX_JOIN = 6;
 
 export interface MatchResult {
   /** index of the next word to speak */
