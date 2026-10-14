@@ -1,14 +1,20 @@
-# Welcome to your Lovable project
+# Speech Sprint
+
+You know TypeRacer? Wouldn’t it be cool if it existed another version, but for speech?! Of course it would. Build a MVP with a couple of example excerpts based on this idea and deepgram api for user speech/transcript.
+
+deepgram api for speech to text: https://developers.deepgram.com/reference/speech-to-text/listen-streaming.md
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://vxar.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/26edb2ce-efb4-40f8-bd7c-c9d997b9b465).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +26,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
