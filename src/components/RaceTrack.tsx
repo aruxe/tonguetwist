@@ -60,7 +60,9 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
   const finished = phase === "finished";
 
   const botState = bots.map((b) => {
-    const pct = Math.min(100, ((b.wpm * minutes) / totalWords) * 100);
+    // Snap to whole words so bots jump car-by-car like the player.
+    const wordsDone = Math.floor(b.wpm * minutes);
+    const pct = Math.min(100, (wordsDone / totalWords) * 100);
     const finishMs = (totalWords / b.wpm) * 60000;
     return { ...b, pct, finishMs };
   });
