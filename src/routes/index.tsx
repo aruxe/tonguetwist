@@ -6,7 +6,11 @@ import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/l
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
 import { getRandomTongueTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
-import { computeAccuracy, computeWpm } from "@/lib/speech-race";
+import {
+  buildTranscriptDisplay,
+  computeAccuracy,
+  computeWpm,
+} from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 
@@ -88,6 +92,10 @@ function Index() {
   const accuracy = computeAccuracy(correctCount, Math.max(0, wrongCount));
   const progress = Math.round((correctCount / race.words.length) * 100);
   const seconds = (race.elapsedMs / 1000).toFixed(1);
+  const hears = buildTranscriptDisplay(
+    race.words.map((w) => w.norm),
+    race.spokenSoFar,
+  );
 
   const racing = race.phase === "racing";
   const connecting = race.phase === "connecting" || loadingText;
@@ -166,6 +174,29 @@ function Index() {
           </div>
         </section>
 
+        {/* Deepgram hears */}
+        {racing && (
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Deepgram hears
+            </div>
+            <p className="font-race mt-3 leading-relaxed">
+              {hears.accepted
+                .slice(-12)
+                .map((w, i) => (
+                  <span key={i} className="font-semibold">
+                    {w}{" "}
+                  </span>
+                ))}
+              {hears.pending && (
+                <span className="italic text-muted-foreground">
+                  {hears.pending}{" "}
+                </span>
+              )}
+              {race.interim && <span>{race.interim} </span>}
+            </p>
+          </section>
+        )}
 
         {/* Error */}
         {race.error && (
