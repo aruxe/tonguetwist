@@ -16,6 +16,16 @@ import {
 } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/")({
   loader: () => requireSiteUnlocked(),
@@ -51,6 +61,7 @@ function Index() {
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const [reportedText, setReportedText] = useState<string | null>(null);
+  const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
@@ -326,17 +337,44 @@ function Index() {
               Shuffle
             </button>
             {source === "twisters" && (
-              <button
-                onClick={reportTwister}
-                disabled={racing || connecting || reportedText === quote.text}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-                  (racing || connecting || reportedText === quote.text) && "opacity-50",
-                )}
-              >
-                <Flag className="h-4 w-4" />
-                {reportedText === quote.text ? "Reported" : "Report"}
-              </button>
+              <>
+                <button
+                  onClick={() => setConfirmReport(true)}
+                  disabled={racing || connecting || reportedText === quote.text}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                    (racing || connecting || reportedText === quote.text) && "opacity-50",
+                  )}
+                >
+                  <Flag className="h-4 w-4" />
+                  {reportedText === quote.text ? "Reported" : "Report"}
+                </button>
+                <AlertDialog
+                  open={confirmReport}
+                  onOpenChange={(open) => !racing && setConfirmReport(open)}
+                >
+                  <AlertDialogContent className="max-w-md">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Report this tongue twister?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        It will be marked as problematic and won't be picked for
+                        racing again.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Keep racing it</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => {
+                          setConfirmReport(false);
+                          void reportTwister();
+                        }}
+                      >
+                        Report it
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
             )}
           </div>
         </section>
