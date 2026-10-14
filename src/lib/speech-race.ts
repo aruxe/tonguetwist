@@ -49,9 +49,20 @@ export function buildWords(text: string): WordState[] {
 }
 
 /**
+ * Spellings that stand for the same word once spoken. Keys and values are
+ * already stripped of spaces, apostrophes and digits, and are compared in
+ * both directions, so "mr" in the text is filled by "mister" and vice versa.
+ */
+const WORD_ALIASES: Record<string, string> = {
+  cause: "because",
+  mr: "mister",
+};
+
+/**
  * Strict equality — no fuzzy matching — except that spacing and apostrophes
  * are ignored ("timelines" matches "time lines", "guy's" matches "guys"),
- * and a trailing "ing" also matches "in" ("blowing" matches "blowin'").
+ * a trailing "ing" also matches "in" ("blowing" matches "blowin'"), and
+ * written-out abbreviations match their spoken form ("mister" matches "mr").
  */
 export function wordsMatch(a: string, b: string): boolean {
   const strip = (s: string) => {
@@ -62,8 +73,7 @@ export function wordsMatch(a: string, b: string): boolean {
       )
       .replace(/[^a-z0-9]+/g, "")
       .replace(/ing$/, "in");
-    // "'cause" and "because" are the same word
-    return t === "cause" ? "because" : t;
+    return WORD_ALIASES[t] ?? t;
   };
   return a === b || strip(a) === strip(b);
 }
