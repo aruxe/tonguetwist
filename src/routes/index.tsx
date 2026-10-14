@@ -50,6 +50,7 @@ function Index() {
   const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
+  const [reportedText, setReportedText] = useState<string | null>(null);
   const race = useSpeechRace(quote.text);
   const fetchNext = async (current?: Quote): Promise<Quote> => {
     if (source === "quotes") return pickFrom(QUOTES, current);
@@ -118,6 +119,18 @@ function Index() {
     if (racing || connecting) return;
     race.stop();
     setQuote(await fetchNext(quote));
+  };
+
+  const reportTwister = async () => {
+    if (racing || connecting || reportedText === quote.text) return;
+    race.stop();
+    try {
+      await reportProblematicTwister({ data: { text: quote.text } });
+      setReportedText(quote.text);
+      setQuote(await fetchNext(quote));
+    } catch {
+      // Reporting failed silently — keep the current twister.
+    }
   };
 
   return (
