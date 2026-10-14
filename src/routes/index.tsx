@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
-import { getRandomTongueTwister } from "@/lib/twisters.functions";
+import {
+  getRandomTongueTwister,
+  reportProblematicTwister,
+} from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import {
   buildTranscriptDisplay,
