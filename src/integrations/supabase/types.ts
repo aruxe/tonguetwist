@@ -19,18 +19,21 @@ export type Database = {
           char_count: number
           created_at: string
           id: string
+          problematic: boolean
           text: string
         }
         Insert: {
           char_count: number
           created_at?: string
           id?: string
+          problematic?: boolean
           text: string
         }
         Update: {
           char_count?: number
           created_at?: string
           id?: string
+          problematic?: boolean
           text?: string
         }
         Relationships: []

@@ -1,0 +1,1 @@
+ALTER TABLE public.tongue_twisters ADD COLUMN problematic boolean NOT NULL DEFAULT false;

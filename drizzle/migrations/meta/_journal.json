@@ -15,6 +15,13 @@
       "when": 1791542085014,
       "tag": "0001_create_tongue_twisters",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791982596722,
+      "tag": "0002_add_problematic_to_tongue_twisters",
+      "breakpoints": true
     }
   ]
 }
