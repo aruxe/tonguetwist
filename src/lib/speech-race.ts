@@ -55,6 +55,7 @@ export function buildWords(text: string): WordState[] {
  */
 const WORD_ALIASES: Record<string, string> = {
   cause: "because",
+  dr: "doctor",
   mr: "mister",
 };
 
