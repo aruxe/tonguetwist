@@ -9,3 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Treat quotes and tongue twisters as one shared race-content pool so shuffle and replay randomize across both sources; this keeps content selection consistent.
+- Keep the party-game presentation in global semantic tokens and game button variants; race and password logic remain independent of visual styling.

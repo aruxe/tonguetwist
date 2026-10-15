@@ -1,8 +1,10 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { ArrowRight, Lock, Mic } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
+import { Button } from "@/components/ui/button";
+import partyArena from "@/assets/party-arena.jpg";
 
 export const Route = createFileRoute("/unlock")({
   head: () => ({
@@ -35,10 +37,12 @@ function Unlock() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6">
-      <form onSubmit={onSubmit} className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center">
-        <Lock className="mx-auto h-8 w-8 text-primary" />
-        <h1 className="mt-3 text-2xl font-bold">
+    <div className="unlock-arena relative isolate flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-background px-6 py-12">
+      <img src={partyArena} alt="Colorful obstacle-course arena with pink and blue racers" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <div className="brand-wordmark text-center"><span>Speak</span><span>Racer</span></div>
+      <form onSubmit={onSubmit} className="game-panel w-full max-w-sm bg-card p-8 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 border-card bg-primary text-primary-foreground"><Mic className="h-7 w-7" /></div>
+        <h1 className="mt-3 font-display text-4xl font-bold">
           Hello
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">Enter the password to continue.</p>
@@ -48,16 +52,19 @@ function Unlock() {
           autoFocus
           autoComplete="current-password"
           aria-label="Password"
-          className="mt-6 w-full rounded-full border border-border bg-background px-4 py-3 text-foreground outline-none focus:border-primary"
+          placeholder="Password"
+          className="mt-6 w-full rounded-xl border-2 border-border bg-secondary px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
         />
         {error && <p className="mt-3 text-sm text-destructive">Incorrect password</p>}
-        <button
+        <Button
           type="submit"
+          variant="game"
           disabled={busy}
-          className="mt-4 w-full rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground disabled:opacity-60"
+          className="mt-4 h-14 w-full text-lg font-extrabold"
         >
-          {busy ? "Checking…" : "Enter"}
-        </button>
+          {busy ? "Checking…" : "Enter"}<ArrowRight className="h-5 w-5" />
+        </Button>
+        <div className="mt-6 flex items-center justify-center gap-2 text-xs font-bold uppercase text-muted-foreground"><Lock className="h-3 w-3" /> Private lobby</div>
       </form>
     </div>
   );
