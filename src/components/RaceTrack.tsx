@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Car, Flag, Crown } from "lucide-react";
+import { Flag, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
 
@@ -7,6 +7,21 @@ interface Bot {
   name: string;
   wpm: number;
   color: string;
+}
+
+// Flat sticker-style tongue, tip pointing along the track.
+function Tongue({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
+      <g transform="rotate(-90 12 12)">
+        <path
+          d="M6 5C6 3.6 7 3 8.5 3h7C17 3 18 3.6 18 5v7c0 5-2 8-4 8-1 0-1.4-1.5-2-3-.6 1.5-1 3-2 3-2 0-4-3-4-8V5Z"
+          fill="currentColor"
+        />
+        <path d="M12 6v9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
 }
 
 const BOT_NAMES = ["Chatterbox", "Motormouth", "Babbler", "Rapid Randy", "Gabby"];
@@ -60,7 +75,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
   const finished = phase === "finished";
 
   const botState = bots.map((b) => {
-    // Snap to whole words so bots jump car-by-car like the player.
+    // Snap to whole words so bots jump tongue-by-tongue like the player.
     const wordsDone = Math.floor(b.wpm * minutes);
     const pct = Math.min(100, (wordsDone / totalWords) * 100);
     const finishMs = (totalWords / b.wpm) * 60000;
@@ -108,7 +123,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `${l.pct}%` }}
                 >
-                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 border-card bg-card", l.color, l.pct >= 100 && "animate-bounce")}><Car className="h-7 w-7" /></div>
+                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 border-card bg-card", l.color, l.pct >= 100 && "animate-bounce")}><Tongue className="h-8 w-8" /></div>
                 </div>
               </div>
               <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
