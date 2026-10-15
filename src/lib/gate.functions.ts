@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { redirect } from "@tanstack/react-router";
-import { getGateSession, isUnlocked, passwordMatches } from "./gate.server";
+import { createGateToken, getGateSession, isUnlocked, passwordMatches } from "./gate.server";
 
 export const requireSiteUnlocked = createServerFn({ method: "GET" }).handler(async () => {
   if (!(await isUnlocked())) throw redirect({ to: "/unlock" });
@@ -15,5 +15,5 @@ export const unlockSite = createServerFn({ method: "POST" })
     if (!passwordMatches(data.password, expected)) return { ok: false as const };
     const session = await getGateSession();
     await session.update({ unlocked: true });
-    return { ok: true as const };
+    return { ok: true as const, token: createGateToken() };
   });

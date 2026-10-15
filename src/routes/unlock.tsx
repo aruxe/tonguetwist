@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ArrowRight, Lock, Mic } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
+import { saveGateToken } from "@/lib/gate-token";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/glansiga-tungor.png.asset.json";
 
@@ -30,9 +31,12 @@ function Unlock() {
     e.preventDefault();
     setBusy(true);
     const password = new FormData(e.currentTarget).get("password") as string;
-    const { ok } = await unlock({ data: { password } });
+    const res = await unlock({ data: { password } });
     setBusy(false);
-    if (ok) await router.navigate({ to: "/" });
+    if (res.ok) {
+      saveGateToken(res.token);
+      await router.navigate({ to: "/" });
+    }
     else setError(true);
   }
 
