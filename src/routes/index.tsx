@@ -261,6 +261,7 @@ function Index() {
                 <span className="text-base font-semibold">Get ready…</span>
               </div>
               <Button
+                variant="gameOutline"
                 onClick={race.stop}
                 className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
               >
@@ -270,15 +271,17 @@ function Index() {
             </>
           ) : !racing ? (
             <Button
+              variant="game"
               onClick={startRace}
               disabled={connecting}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
+              className="h-16 gap-3 px-10 text-lg disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
               {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
             </Button>
           ) : (
             <Button
+              variant="destructive"
               onClick={race.stop}
               className="inline-flex items-center gap-2 h-16 rounded-xl bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
             >
@@ -288,6 +291,7 @@ function Index() {
           )}
           {(finished || race.phase === "error") && (
             <Button
+              variant="gameOutline"
               onClick={() => race.stop()}
               className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
             >
@@ -314,6 +318,8 @@ function Index() {
             <div className="source-picker flex min-w-0 flex-wrap">
               {TEXT_SOURCES.map((s) => (
                 <Button
+                  variant="ghost"
+                  aria-pressed={source === s.id}
                   key={s.id}
                   onClick={() => changeSource(s.id)}
                   disabled={racing || connecting}
@@ -330,6 +336,7 @@ function Index() {
               ))}
             </div>
             <Button
+              variant="gameOutline"
               onClick={shuffle}
               disabled={racing || connecting}
               className={cn(
@@ -343,6 +350,7 @@ function Index() {
             {source === "twisters" && (
               <>
                 <Button
+                  variant="gameOutline"
                   onClick={() => setConfirmReport(true)}
                   disabled={racing || connecting || reportedText === quote.text}
                   className={cn(
