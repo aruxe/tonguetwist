@@ -112,9 +112,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   <img src={racerTongue} alt="" width={1376} height={768} className={cn("racer-piece w-9", l.pct >= 100 && "animate-bounce")} />
                 </div>
               </div>
-              <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
-                <Crown className="h-5 w-5 fill-game-yellow text-game-ink" />
-              </div>
+              <div className="track-finish absolute inset-y-0 right-0 w-2.5 rounded-r-lg" />
             </div>
           </div>
         ))}
