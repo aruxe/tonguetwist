@@ -202,6 +202,8 @@ function Index() {
               </span>
             ))}
           </p>
+        </section>
+
 
         {/* Deepgram hears */}
         {racing && (
