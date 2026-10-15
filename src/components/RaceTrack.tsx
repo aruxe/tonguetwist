@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Car, Flag } from "lucide-react";
+import { Car, Flag, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
 
@@ -80,9 +80,9 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
   ];
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4">
-      <div className="mb-3 flex items-center justify-between text-xs uppercase tracking-wider text-muted-foreground">
-        <span>Race track</span>
+    <section className="game-panel bg-card p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
+        <span className="race-label text-foreground"><Flag className="h-5 w-5 text-primary" /> The race is on</span>
         {place !== null && (
           <span className="font-race text-sm normal-case text-primary">
             You placed {place}
@@ -90,27 +90,29 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
           </span>
         )}
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {lanes.map((l) => (
-          <div key={l.name} className="flex items-center gap-3">
-            <div className="w-28 shrink-0 truncate text-sm">
+          <div key={l.name} className="flex items-center gap-2 sm:gap-4">
+            <div className="w-20 shrink-0 text-sm sm:w-32">
+              <div className="truncate">
               <span className={cn("font-semibold", l.you && "text-primary")}>{l.name}</span>
-              <span className="ml-1 font-race text-xs text-muted-foreground">
-                {l.wpm}
+              </div>
+              <span className="text-xs font-bold text-muted-foreground">
+                {l.wpm} WPM
               </span>
             </div>
-            <div className="relative h-10 flex-1 rounded-md bg-secondary">
+            <div className={cn("track-lane relative h-14 min-w-0 flex-1", l.you && "track-lane-player")}>
               <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
               <div className="absolute inset-y-0 left-3 right-10">
                 <div
                   className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `${l.pct}%` }}
                 >
-                  <Car className={cn("h-7 w-7", l.color, l.pct >= 100 && "animate-bounce")} />
+                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 border-card bg-card", l.color, l.pct >= 100 && "animate-bounce")}><Car className="h-7 w-7" /></div>
                 </div>
               </div>
-              <div className="absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded-r-md border-l-2 border-dashed border-foreground/40">
-                <Flag className="h-4 w-4 text-foreground" />
+              <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
+                <Crown className="h-5 w-5 fill-game-yellow text-game-ink" />
               </div>
             </div>
           </div>
