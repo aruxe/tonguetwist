@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/")({
+  // Client-side loader so the stored unlock token can be sent (iframe previews may block cookies).
+  ssr: false,
   loader: () => requireSiteUnlocked(),
   errorComponent: ({ reset }) => (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
