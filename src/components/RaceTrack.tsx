@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Flag, Crown } from "lucide-react";
+import { Flag } from "lucide-react";
 import racerTongue from "@/assets/racer-tongue.png";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
@@ -106,15 +106,13 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
               <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
               <div className="absolute inset-y-0 left-3 right-10">
                 <div
-                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
+                  className="absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `${l.pct}%` }}
                 >
                   <img src={racerTongue} alt="" width={1376} height={768} className={cn("racer-piece w-9", l.pct >= 100 && "animate-bounce")} />
                 </div>
               </div>
-              <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
-                <Crown className="h-5 w-5 fill-game-yellow text-game-ink" />
-              </div>
+              <div className="track-finish absolute inset-y-0 right-0 w-2.5 rounded-r-lg" />
             </div>
           </div>
         ))}
