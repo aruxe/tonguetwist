@@ -15,11 +15,17 @@ const STOPWORDS = new Set(
     .filter(Boolean),
 );
 
-/** Unique excerpt words minus stopwords, capped at Deepgram's 100-keyterm limit. */
+/**
+ * Unique excerpt keyterms minus stopwords, capped at Deepgram's 100-keyterm
+ * limit. Hyphenated words are passed whole ("thistle-sifter"), never split.
+ */
 function buildKeyterms(text: string): string[] {
   const seen = new Set<string>();
-  for (const word of tokenize(text)) {
-    if (!STOPWORDS.has(word)) seen.add(word);
+  for (const chunk of text.toLowerCase().split(/\s+/).filter(Boolean)) {
+    // Strip punctuation but keep internal hyphens and apostrophes.
+    const term = chunk.replace(/^[^a-z0-9'-]+|[^a-z0-9'-]+$/g, "");
+    if (!term || !/[a-z0-9]/.test(term)) continue;
+    if (!STOPWORDS.has(term)) seen.add(term);
     if (seen.size >= 100) break;
   }
   return [...seen];
