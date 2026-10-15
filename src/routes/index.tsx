@@ -202,10 +202,6 @@ function Index() {
               </span>
             ))}
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
-            <span>— {quote.author}</span>
-          </div>
-        </section>
 
         {/* Deepgram hears */}
         {racing && (
