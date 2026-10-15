@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Flag, Crown } from "lucide-react";
+import racerTongue from "@/assets/racer-tongue.png";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
 
@@ -9,23 +10,8 @@ interface Bot {
   color: string;
 }
 
-// Flat sticker-style tongue, tip pointing along the track.
-function Tongue({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
-      <g transform="rotate(-90 12 12)">
-        <path
-          d="M6 5C6 3.6 7 3 8.5 3h7C17 3 18 3.6 18 5v7c0 5-2 8-4 8-1 0-1.4-1.5-2-3-.6 1.5-1 3-2 3-2 0-4-3-4-8V5Z"
-          fill="currentColor"
-        />
-        <path d="M12 6v9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.6" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
 const BOT_NAMES = ["Chatterbox", "Motormouth", "Babbler", "Rapid Randy", "Gabby"];
-const BOT_COLORS = ["text-bot-1", "text-bot-2", "text-bot-3"];
+const BOT_COLORS = ["text-bot-1 border-bot-1", "text-bot-2 border-bot-2", "text-bot-3 border-bot-3"];
 
 function makeBots(): Bot[] {
   const names = [...BOT_NAMES].sort(() => Math.random() - 0.5);
@@ -90,7 +76,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
   void elapsedMs;
 
   const lanes = [
-    { name: "You", pct: playerPct, color: "text-primary", wpm, you: true },
+    { name: "You", pct: playerPct, color: "text-primary border-primary", wpm, you: true },
     ...botState.map((b) => ({ name: b.name, pct: b.pct, color: b.color, wpm: b.wpm, you: false })),
   ];
 
@@ -110,7 +96,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
           <div key={l.name} className="flex items-center gap-2 sm:gap-4">
             <div className="w-20 shrink-0 text-sm sm:w-32">
               <div className="truncate">
-              <span className={cn("font-semibold", l.you && "text-primary")}>{l.name}</span>
+              <span className={cn("font-semibold", l.you ? "text-primary" : l.color)}>{l.name}</span>
               </div>
               <span className="text-xs font-bold text-muted-foreground">
                 {l.wpm} WPM
@@ -123,7 +109,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `${l.pct}%` }}
                 >
-                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 border-card bg-card", l.color, l.pct >= 100 && "animate-bounce")}><Tongue className="h-8 w-8" /></div>
+                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 bg-card", l.color, l.pct >= 100 && "animate-bounce")}><img src={racerTongue} alt="" width={1376} height={768} className="w-9" /></div>
                 </div>
               </div>
               <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
