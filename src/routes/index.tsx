@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy } from "lucide-react";
+import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy, AudioLines, Crown } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
 import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
@@ -16,6 +16,8 @@ import {
 } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
+import { Button } from "@/components/ui/button";
+import partyArena from "@/assets/party-arena.jpg";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/")({
   errorComponent: ({ reset }) => (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
       <p>Something went wrong loading SpeakRacer.</p>
-      <button onClick={() => { reset(); window.location.reload(); }} className="rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground">Try again</button>
+      <Button onClick={() => { reset(); window.location.reload(); }} className="rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground">Try again</Button>
     </div>
   ),
   head: () => ({
@@ -57,7 +59,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>(() => QUOTES[0]!);
+  const [quote, setQuote] = useState<Quote>(() => QUOTES[0] ?? { text: "Ready to race", author: "SpeakRacer" });
   const [source, setSource] = useState<TextSource>("typeracer");
   const [loadingText, setLoadingText] = useState(false);
   const [reportedText, setReportedText] = useState<string | null>(null);
@@ -145,21 +147,22 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto flex max-w-4xl flex-col gap-10 px-6 py-10">
+    <div className="game-shell min-h-screen bg-background">
+      <div className="arena-banner"><img src={partyArena} alt="" width={1536} height={1024} /></div>
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8">
         {/* Header */}
-        <header className="flex items-center justify-between">
+        <header className="flex min-h-32 flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              Speak<span className="text-primary">Racer</span>
+            <h1 className="brand-wordmark">
+              <span>Speak</span><span>Racer</span>
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              TypeRacer, but for your voice. Read the quote aloud — fast and
-              clear.
+            <p className="mt-3 text-sm font-extrabold text-game-ink">
+              Your voice. Your race. Your crown.
             </p>
           </div>
+          <div className="flex items-center gap-2 rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
           {racing && (
-            <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2">
+            <div className="flex items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-live animate-pulse-live" />
               <span className="font-race text-sm text-live">LIVE</span>
             </div>
@@ -177,15 +180,16 @@ function Index() {
         />
 
         {/* The text to speak */}
-        <section className="rounded-2xl border border-border bg-card p-8">
-          <p className="font-race text-xl leading-relaxed sm:text-2xl">
+        <section className="game-panel bg-card p-5 sm:p-8">
+          <div className="race-label mb-5 text-primary"><Mic className="h-5 w-5" /> Speak to the finish</div>
+          <p className="race-text text-xl leading-relaxed sm:text-2xl">
             {race.words.map((w, i) => (
               <span key={i}>
                 <span
                   className={cn(
                     "transition-colors duration-150",
                     w.status === "correct" && "text-correct",
-                    w.status === "pending" && "text-muted-foreground",
+                    w.status === "pending" && "text-foreground",
                     w.status === "current" &&
                       "rounded bg-accent text-foreground animate-caret",
                   )}
@@ -203,9 +207,9 @@ function Index() {
 
         {/* Deepgram hears */}
         {racing && (
-          <section className="rounded-2xl border border-border bg-card p-6">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Deepgram hears
+          <section className="game-panel bg-card p-5">
+            <div className="race-label text-game-ink">
+              <AudioLines className="h-5 w-5 text-primary" /> Deepgram hears
             </div>
             <p className="font-race mt-3 leading-relaxed">
               {hears.accepted
@@ -234,7 +238,7 @@ function Index() {
 
         {/* Results */}
         {finished && (
-          <section className="rounded-2xl border border-primary bg-card p-8 text-center">
+          <section className="game-panel border-primary bg-game-yellow p-8 text-center">
             <Trophy className="mx-auto h-10 w-10 text-primary" />
             <h2 className="mt-3 text-2xl font-bold">Finished!</h2>
             <p className="mt-2 text-muted-foreground">
@@ -247,54 +251,54 @@ function Index() {
         )}
 
         {/* Controls */}
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3 py-2">
           {race.countdown !== null ? (
             <>
-              <div className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-primary-foreground">
+              <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
                 <span className="animate-pulse font-race text-3xl font-bold leading-none">
                   {race.countdown}
                 </span>
                 <span className="text-base font-semibold">Get ready…</span>
               </div>
-              <button
+              <Button
                 onClick={race.stop}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
               >
                 <Square className="h-4 w-4" />
                 Cancel
-              </button>
+              </Button>
             </>
           ) : !racing ? (
-            <button
+            <Button
               onClick={startRace}
               disabled={connecting}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-105 disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
               {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               onClick={race.stop}
-              className="inline-flex items-center gap-2 rounded-full bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
+              className="inline-flex items-center gap-2 h-16 rounded-xl bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
             >
               <Square className="h-5 w-5" />
               Stop
-            </button>
+            </Button>
           )}
           {(finished || race.phase === "error") && (
-            <button
+            <Button
               onClick={() => race.stop()}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
+              className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Quote info + shuffle */}
-        <section className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+        <section className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-border py-5">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
               Text
@@ -306,10 +310,10 @@ function Index() {
               {race.words.length} words · a new random text every race
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="flex rounded-full border border-border p-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="source-picker flex min-w-0 flex-wrap">
               {TEXT_SOURCES.map((s) => (
-                <button
+                <Button
                   key={s.id}
                   onClick={() => changeSource(s.id)}
                   disabled={racing || connecting}
@@ -322,33 +326,33 @@ function Index() {
                   )}
                 >
                   {s.label}
-                </button>
+                </Button>
               ))}
             </div>
-            <button
+            <Button
               onClick={shuffle}
               disabled={racing || connecting}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
                 (racing || connecting) && "opacity-50",
               )}
             >
               <Shuffle className="h-4 w-4" />
               Shuffle
-            </button>
+            </Button>
             {source === "twisters" && (
               <>
-                <button
+                <Button
                   onClick={() => setConfirmReport(true)}
                   disabled={racing || connecting || reportedText === quote.text}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                    "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
                     (racing || connecting || reportedText === quote.text) && "opacity-50",
                   )}
                 >
                   <Flag className="h-4 w-4" />
                   {reportedText === quote.text ? "Reported" : "Report"}
-                </button>
+                </Button>
                 <AlertDialog
                   open={confirmReport}
                   onOpenChange={(open) => !racing && setConfirmReport(open)}
@@ -380,7 +384,7 @@ function Index() {
         </section>
 
         {/* Stats bar */}
-        <section className="grid grid-cols-4 gap-3">
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "WPM", value: String(wpm) },
             { label: "Accuracy", value: `${accuracy}%` },
@@ -389,9 +393,9 @@ function Index() {
           ].map((s) => (
             <div
               key={s.label}
-              className="rounded-xl border border-border bg-card p-4 text-center"
+              className="stat-tile p-4 text-center"
             >
-              <div className="font-race text-2xl font-bold text-primary">
+              <div className="font-display text-3xl font-bold text-game-ink">
                 {s.value}
               </div>
               <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
