@@ -109,7 +109,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `${l.pct}%` }}
                 >
-                  <div className={cn("racer-piece flex h-10 w-10 items-center justify-center rounded-xl border-2 bg-card", l.color, l.pct >= 100 && "animate-bounce")}><img src={racerTongue} alt="" width={1376} height={768} className="w-9" /></div>
+                  <img src={racerTongue} alt="" width={1376} height={768} className={cn("racer-piece w-9", l.pct >= 100 && "animate-bounce")} />
                 </div>
               </div>
               <div className="track-finish absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-lg border-l-2 border-card">
