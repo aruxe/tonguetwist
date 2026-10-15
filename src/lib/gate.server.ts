@@ -8,7 +8,8 @@ export function sessionConfig() {
     password: process.env["SESSION_SECRET"]!,
     name: "site-gate",
     maxAge: 60 * 60 * 24 * 7,
-    cookie: { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" },
+    // sameSite "none" so the session cookie survives the editor's cross-site iframe preview.
+    cookie: { httpOnly: true, secure: true, sameSite: "none" as const, path: "/" },
   };
 }
 
