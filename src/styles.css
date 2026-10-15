@@ -114,20 +114,6 @@
   animation: pulse-live 1.6s ease-in-out infinite;
 }
 
-/* Current word caret glow */
-@keyframes caret-glow {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
-.animate-caret {
-  animation: caret-glow 1.1s ease-in-out infinite;
-}
 
 /* Shared party-game presentation; race positions and word sizing stay independent. */
 body { letter-spacing: 0; }
