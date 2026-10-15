@@ -104,7 +104,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
             </div>
             <div className={cn("track-lane relative h-14 min-w-0 flex-1", l.you && "track-lane-player")}>
               <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
-              <div className="absolute inset-y-0 left-3 right-3">
+              <div className="absolute inset-y-0 left-3 right-0">
                 <div
                   className="absolute top-1/2 z-20 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `calc(${l.pct}% - ${l.pct * 0.36}px)` }}
@@ -112,7 +112,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   <img src={racerTongue} alt="" width={1376} height={768} className="racer-piece w-9" />
                 </div>
               </div>
-              <div className="track-finish absolute inset-y-0 right-0 z-0 w-2.5 rounded-r-lg" />
+              <div className="track-finish absolute inset-y-0 right-0 z-0 w-4 rounded-r-lg" />
             </div>
           </div>
         ))}
