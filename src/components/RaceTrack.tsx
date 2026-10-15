@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Flag, Crown } from "lucide-react";
+import { Flag } from "lucide-react";
 import racerTongue from "@/assets/racer-tongue.png";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
