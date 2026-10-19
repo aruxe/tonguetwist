@@ -140,6 +140,14 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
 .track-lane-player { background: color-mix(in oklch, var(--primary) 9%, var(--card)); border-color: color-mix(in oklch, var(--primary) 45%, var(--card)); }
 .track-finish { background: repeating-conic-gradient(var(--game-ink) 0% 25%, var(--card) 0% 50%) 50% / 12px 12px; }
 .racer-piece { filter: drop-shadow(0 3px 0 color-mix(in oklch, var(--game-ink) 25%, transparent)); }
+@keyframes tongue-slip {
+  0% { transform: rotate(0deg); }
+  20% { transform: translateY(-8px) rotate(-100deg); }
+  65% { transform: translateY(-4px) rotate(-540deg); }
+  90% { transform: rotate(-735deg); }
+  100% { transform: rotate(-720deg); }
+}
+.racer-slip { animation: tongue-slip 1100ms ease-in-out; transform-origin: center; }
 .race-text { font-family: var(--font-body); font-weight: 700; }
 .source-picker { background: var(--secondary); border-radius: 12px; padding: 4px; }
 .source-picker > button { border-radius: 8px; height: auto; min-height: 36px; white-space: normal; }
