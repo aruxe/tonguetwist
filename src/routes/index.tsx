@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy, AudioLines, Crown } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
-import { pickFrom, QUOTES, TEXT_SOURCES, type Quote, type TextSource } from "@/lib/quotes";
-import { getRandomTypeRacerText } from "@/lib/typeracer.functions";
+import { type Quote } from "@/lib/quotes";
 import {
   getRandomTongueTwister,
   reportProblematicTwister,
@@ -61,42 +60,21 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>(() => QUOTES[0] ?? { text: "Ready to race", author: "SpeakRacer" });
-  const [source, setSource] = useState<TextSource>("typeracer");
+  const [quote, setQuote] = useState<Quote>({ text: "Loading a tongue twister", author: "Tongue twister" });
+  const source = "twisters" as const;
   const [loadingText, setLoadingText] = useState(false);
   const [reportedText, setReportedText] = useState<string | null>(null);
   const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
+
   const fetchNext = async (current?: Quote): Promise<Quote> => {
-    if (source === "quotes") return pickFrom(QUOTES, current);
     setLoadingText(true);
     try {
-      return source === "twisters"
-        ? await getRandomTongueTwister({ data: { excludeText: current?.text } })
-        : await getRandomTypeRacerText({ data: { excludeText: current?.text } });
+      return await getRandomTongueTwister({ data: { excludeText: current?.text } });
     } catch {
-      return pickFrom(QUOTES, current);
+      return current ?? quote;
     } finally {
       setLoadingText(false);
-    }
-  };
-
-  const changeSource = (next: TextSource) => {
-    if (next === source || racing || connecting) return;
-    race.stop();
-    setSource(next);
-    if (next === "quotes") {
-      setQuote(pickFrom(QUOTES));
-    } else {
-      setLoadingText(true);
-      const load =
-        next === "twisters"
-          ? getRandomTongueTwister({ data: {} })
-          : getRandomTypeRacerText({ data: {} });
-      load
-        .then(setQuote)
-        .catch(() => setQuote(pickFrom(QUOTES)))
-        .finally(() => setLoadingText(false));
     }
   };
 
@@ -315,26 +293,6 @@ function Index() {
             </div>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <div className="source-picker flex min-w-0 flex-wrap">
-              {TEXT_SOURCES.map((s) => (
-                <Button
-                  variant="ghost"
-                  aria-pressed={source === s.id}
-                  key={s.id}
-                  onClick={() => changeSource(s.id)}
-                  disabled={racing || connecting}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                    source === s.id
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                    (racing || connecting) && "opacity-50",
-                  )}
-                >
-                  {s.label}
-                </Button>
-              ))}
-            </div>
             <Button
               variant="gameOutline"
               onClick={shuffle}
