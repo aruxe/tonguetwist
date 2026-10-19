@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Flag } from "lucide-react";
 import racerTongue from "@/assets/racer-tongue.png";
 import twistedTongue from "@/assets/twisted-tongue.png.asset.json";
@@ -40,20 +40,41 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  // Bots run on their own clock from the moment the race goes live,
-  // independent of when the player starts speaking.
+  // Bots run on their own clock from the moment the race goes live and keep
+  // running after the player crosses the line — every bot finishes the race.
   const [botMs, setBotMs] = useState(0);
+  const botMsRef = useRef(0);
+  botMsRef.current = botMs;
+  const t0Ref = useRef<number | null>(null);
+  const playerFinishMsRef = useRef<number | null>(null);
+  const prevPhaseRef = useRef<RacePhase | null>(null);
+
   useEffect(() => {
-    if (phase !== "racing") {
-      if (phase !== "finished") setBotMs(0);
-      return;
+    const prev = prevPhaseRef.current;
+    prevPhaseRef.current = phase;
+    if (phase === "racing") {
+      if (prev !== "racing") {
+        t0Ref.current = Date.now();
+        playerFinishMsRef.current = null;
+        setBotMs(0);
+      }
+    } else if (phase !== "finished") {
+      t0Ref.current = null;
+      playerFinishMsRef.current = null;
+      setBotMs(0);
+    } else if (prev === "racing" && playerFinishMsRef.current === null) {
+      playerFinishMsRef.current = botMsRef.current;
     }
-    const t0 = Date.now();
-    setBotMs(0);
-    const id = window.setInterval(() => setBotMs(Date.now() - t0), 200);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "racing" && phase !== "finished") return;
+    const id = window.setInterval(() => {
+      if (t0Ref.current !== null) setBotMs(Date.now() - t0Ref.current);
+    }, 200);
     return () => {
       window.clearInterval(id);
-      setBotMs(Date.now() - t0);
+      if (t0Ref.current !== null) setBotMs(Date.now() - t0Ref.current);
     };
   }, [phase]);
 
@@ -69,35 +90,25 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
     return { ...b, pct, finishMs };
   });
 
+  // Your placement is locked in the moment you cross the line — bots that
+  // finish after you don't push you back a place.
   const place = useMemo(() => {
     if (!finished) return null;
-    return 1 + botState.filter((b) => b.finishMs < botMs).length;
+    const yourMs = playerFinishMsRef.current ?? botMs;
+    return 1 + botState.filter((b) => b.finishMs < yourMs).length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, botMs, bots]);
   void elapsedMs;
 
-  // Who crossed the line, and who beat them. A racer that finished but was
-  // beaten by someone else wears the twisted tongue instead of the racing one.
-  const rankOf = useMemo(() => {
-    if (!finished) return null;
-    const crossed = [
-      { name: "You", finishMs: botMs },
-      ...botState
-        .filter((b) => b.finishMs <= botMs)
-        .map((b) => ({ name: b.name, finishMs: b.finishMs })),
-    ];
-    return new Map<string, number>(
-      crossed.map((row, i): [string, number] => [
-        row.name,
-        1 +
-          crossed.filter(
-            (other, j) =>
-              j !== i &&
-              (other.finishMs < row.finishMs ||
-                (other.finishMs === row.finishMs && j < i)),
-          ).length,
-      ]),
-    );
+  // The first tongue to cross the line sets the bar; every racer that crosses
+  // later wears the twisted tongue. Your crossing time is frozen at your
+  // finish, so bots trailing in behind you never demote you.
+  const firstCrossMs = useMemo(() => {
+    let m: number | null = finished ? playerFinishMsRef.current : null;
+    for (const b of botState) {
+      if (b.finishMs <= botMs && (m === null || b.finishMs < m)) m = b.finishMs;
+    }
+    return m;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, botMs, bots]);
 
@@ -108,7 +119,11 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
       color: "text-primary border-primary",
       wpm,
       you: true,
-      beaten: rankOf !== null && playerPct >= 100 && (rankOf.get("You") ?? 1) > 1,
+      beaten:
+        finished &&
+        playerFinishMsRef.current !== null &&
+        firstCrossMs !== null &&
+        playerFinishMsRef.current > firstCrossMs,
     },
     ...botState.map((b) => ({
       name: b.name,
@@ -116,7 +131,8 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
       color: b.color,
       wpm: b.wpm,
       you: false,
-      beaten: rankOf !== null && b.finishMs <= botMs && (rankOf.get(b.name) ?? 1) > 1,
+      beaten:
+        b.finishMs <= botMs && firstCrossMs !== null && b.finishMs > firstCrossMs,
     })),
   ];
 
