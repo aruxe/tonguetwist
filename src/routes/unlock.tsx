@@ -5,7 +5,7 @@ import { ArrowRight, Lock, Mic } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
 import { saveGateToken } from "@/lib/gate-token";
 import { Button } from "@/components/ui/button";
-import tongueBackdrop from "@/assets/glansiga-tungor.png.asset.json";
+import tongueBackdrop from "@/assets/tongue-backdrop.png";
 
 export const Route = createFileRoute("/unlock")({
   head: () => ({

@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
-import tongueBackdrop from "@/assets/glansiga-tungor.png.asset.json";
+import tongueBackdrop from "@/assets/tongue-backdrop.png";
 import {
   AlertDialog,
   AlertDialogAction,
