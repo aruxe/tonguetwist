@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Flag } from "lucide-react";
 import racerTongue from "@/assets/racer-tongue.png";
+import twistedTongue from "@/assets/twisted-tongue.png.asset.json";
 import { cn } from "@/lib/utils";
 import type { RacePhase } from "@/lib/use-speech-race";
 
@@ -75,9 +76,48 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
   }, [finished, botMs, bots]);
   void elapsedMs;
 
+  // Who crossed the line, and who beat them. A racer that finished but was
+  // beaten by someone else wears the twisted tongue instead of the racing one.
+  const rankOf = useMemo(() => {
+    if (!finished) return null;
+    const crossed = [
+      { name: "You", finishMs: botMs },
+      ...botState
+        .filter((b) => b.finishMs <= botMs)
+        .map((b) => ({ name: b.name, finishMs: b.finishMs })),
+    ];
+    return new Map<string, number>(
+      crossed.map((row, i): [string, number] => [
+        row.name,
+        1 +
+          crossed.filter(
+            (other, j) =>
+              j !== i &&
+              (other.finishMs < row.finishMs ||
+                (other.finishMs === row.finishMs && j < i)),
+          ).length,
+      ]),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, botMs, bots]);
+
   const lanes = [
-    { name: "You", pct: playerPct, color: "text-primary border-primary", wpm, you: true },
-    ...botState.map((b) => ({ name: b.name, pct: b.pct, color: b.color, wpm: b.wpm, you: false })),
+    {
+      name: "You",
+      pct: playerPct,
+      color: "text-primary border-primary",
+      wpm,
+      you: true,
+      beaten: rankOf !== null && playerPct >= 100 && (rankOf.get("You") ?? 1) > 1,
+    },
+    ...botState.map((b) => ({
+      name: b.name,
+      pct: b.pct,
+      color: b.color,
+      wpm: b.wpm,
+      you: false,
+      beaten: rankOf !== null && b.finishMs <= botMs && (rankOf.get(b.name) ?? 1) > 1,
+    })),
   ];
 
   return (
@@ -109,7 +149,13 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                   className="absolute top-1/2 z-20 -translate-y-1/2 transition-[left] duration-200 ease-linear"
                   style={{ left: `calc(${l.pct}% - ${l.pct * 0.36}px)` }}
                 >
-                  <img src={racerTongue} alt="" width={1376} height={768} className="racer-piece w-9" />
+                  <img
+                    src={l.beaten ? twistedTongue.url : racerTongue}
+                    alt=""
+                    width={l.beaten ? 1508 : 1376}
+                    height={l.beaten ? 702 : 768}
+                    className="racer-piece w-9"
+                  />
                 </div>
               </div>
               <div className="track-finish absolute inset-y-0 right-0 z-0 w-4 rounded-r-lg" />
