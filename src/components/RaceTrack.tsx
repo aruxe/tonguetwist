@@ -163,7 +163,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
               <div className="absolute inset-y-0 left-3 right-0">
                 <div
                   className="absolute top-1/2 z-20 -translate-y-1/2 transition-[left] duration-200 ease-linear"
-                  style={{ left: `calc(${l.pct}% - ${l.pct * 0.36}px)` }}
+                  style={{ left: `calc(${l.pct}% - ${l.pct * 0.64}px)` }}
                 >
                   <img
                     src={l.beaten ? twistedTongue.url : racerTongue}
