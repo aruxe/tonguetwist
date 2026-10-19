@@ -129,7 +129,7 @@ function Index() {
     <div className="game-shell min-h-screen bg-background">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8">
         {/* Header */}
-        <header className="flex min-h-32 flex-wrap items-center justify-between gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="brand-wordmark">
               <span>Speak</span><span>Racer</span>
@@ -138,9 +138,9 @@ function Index() {
               Your voice. Your race. Your crown.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
+          <div className="flex items-center gap-2 rounded-[5px] border border-game-ink bg-secondary px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
           {racing && (
-            <div className="flex items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2">
+            <div className="flex items-center gap-2 h-10 rounded-[5px] border border-border bg-card px-4 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-live animate-pulse-live" />
               <span className="font-race text-sm text-live">LIVE</span>
             </div>
@@ -207,7 +207,7 @@ function Index() {
 
         {/* Error */}
         {race.error && (
-          <section className="rounded-xl border border-destructive bg-card p-4 text-sm text-destructive">
+          <section className="rounded-[5px] border border-destructive bg-card p-4 text-sm text-destructive">
             {race.error}
           </section>
         )}
@@ -230,7 +230,7 @@ function Index() {
         <div className="flex flex-wrap items-center justify-center gap-3 py-2">
           {race.countdown !== null ? (
             <>
-              <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
+              <div className="inline-flex items-center gap-3 rounded-[5px] bg-primary px-8 py-4 text-primary-foreground">
                 <span className="animate-pulse font-race text-3xl font-bold leading-none">
                   {race.countdown}
                 </span>
@@ -239,7 +239,7 @@ function Index() {
               <Button
                 variant="gameOutline"
                 onClick={race.stop}
-                className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-2 h-14 rounded-[5px] border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
               >
                 <Square className="h-4 w-4" />
                 Cancel
@@ -259,7 +259,7 @@ function Index() {
             <Button
               variant="destructive"
               onClick={race.stop}
-              className="inline-flex items-center gap-2 h-16 rounded-xl bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
+              className="inline-flex items-center gap-2 h-16 rounded-[5px] bg-destructive px-8 py-4 text-lg font-bold text-destructive-foreground transition-transform hover:scale-105"
             >
               <Square className="h-5 w-5" />
               Stop
@@ -269,7 +269,7 @@ function Index() {
             <Button
               variant="gameOutline"
               onClick={() => race.stop()}
-              className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
+              className="inline-flex items-center gap-2 h-14 rounded-[5px] border border-border bg-card px-6 py-4 font-semibold text-foreground hover:bg-accent"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
@@ -296,7 +296,7 @@ function Index() {
               onClick={shuffle}
               disabled={racing || connecting}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                "inline-flex shrink-0 items-center gap-2 h-10 rounded-[5px] border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
                 (racing || connecting) && "opacity-50",
               )}
             >
@@ -310,7 +310,7 @@ function Index() {
                   onClick={() => setConfirmReport(true)}
                   disabled={racing || connecting || reportedText === quote.text}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
+                    "inline-flex shrink-0 items-center gap-2 h-10 rounded-[5px] border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
                     (racing || connecting || reportedText === quote.text) && "opacity-50",
                   )}
                 >
