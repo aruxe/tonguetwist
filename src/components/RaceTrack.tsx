@@ -169,7 +169,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                     src={l.beaten ? twistedTongue.url : racerTongue}
                     alt=""
                     width={l.beaten ? 1508 : 1376}
-                    height={l.beaten ? 702 : 768}
+                    height={l.beaten ? 828 : 768}
                     className="racer-piece w-16"
                   />
                 </div>
