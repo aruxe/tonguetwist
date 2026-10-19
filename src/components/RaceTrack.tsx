@@ -158,19 +158,19 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                 {l.wpm} WPM
               </span>
             </div>
-            <div className={cn("track-lane relative h-14 min-w-0 flex-1", l.you && "track-lane-player")}>
+            <div className={cn("track-lane relative h-16 min-w-0 flex-1", l.you && "track-lane-player")}>
               <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
               <div className="absolute inset-y-0 left-3 right-0">
                 <div
                   className="absolute top-1/2 z-20 -translate-y-1/2 transition-[left] duration-200 ease-linear"
-                  style={{ left: `calc(${l.pct}% - ${l.pct * 0.36}px)` }}
+                  style={{ left: `calc(${l.pct}% - ${l.pct * 0.64}px)` }}
                 >
                   <img
                     src={l.beaten ? twistedTongue.url : racerTongue}
                     alt=""
                     width={l.beaten ? 1508 : 1376}
                     height={l.beaten ? 702 : 768}
-                    className="racer-piece w-9"
+                    className="racer-piece w-16"
                   />
                 </div>
               </div>
