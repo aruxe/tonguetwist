@@ -5,7 +5,6 @@ import { ArrowRight, Lock, Mic } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
 import { saveGateToken } from "@/lib/gate-token";
 import { Button } from "@/components/ui/button";
-import tongueBackdrop from "@/assets/tongue-backdrop.png";
 
 export const Route = createFileRoute("/unlock")({
   head: () => ({
@@ -42,7 +41,6 @@ function Unlock() {
 
   return (
     <div className="unlock-arena relative isolate flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-background px-6 py-12">
-      <img src={tongueBackdrop} alt="Glossy red tongues tangled together on a light blue background" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <div className="brand-wordmark text-center"><span>Speak</span><span>Racer</span></div>
       <form onSubmit={onSubmit} className="game-panel w-full max-w-sm bg-card p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 border-card bg-primary text-primary-foreground"><Mic className="h-7 w-7" /></div>

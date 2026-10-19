@@ -16,7 +16,6 @@ import {
 import { cn } from "@/lib/utils";
 import { RaceTrack } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
-import tongueBackdrop from "@/assets/tongue-backdrop.png";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -128,7 +127,6 @@ function Index() {
 
   return (
     <div className="game-shell min-h-screen bg-background">
-      <div className="arena-banner"><img src={tongueBackdrop} alt="" width={1536} height={1024} /></div>
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8">
         {/* Header */}
         <header className="flex min-h-32 flex-wrap items-center justify-between gap-4">
