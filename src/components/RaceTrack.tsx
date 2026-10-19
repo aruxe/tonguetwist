@@ -158,7 +158,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                 {l.wpm} WPM
               </span>
             </div>
-            <div className={cn("track-lane relative h-14 min-w-0 flex-1", l.you && "track-lane-player")}>
+            <div className={cn("track-lane relative h-16 min-w-0 flex-1", l.you && "track-lane-player")}>
               <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
               <div className="absolute inset-y-0 left-3 right-0">
                 <div
