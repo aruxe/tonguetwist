@@ -170,7 +170,7 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: P
                     alt=""
                     width={l.beaten ? 1508 : 1376}
                     height={l.beaten ? 702 : 768}
-                    className="racer-piece w-9"
+                    className="racer-piece w-16"
                   />
                 </div>
               </div>
