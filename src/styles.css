@@ -36,8 +36,8 @@
   --color-bot-1: var(--bot-1);
   --color-bot-2: var(--bot-2);
   --color-bot-3: var(--bot-3);
-  --font-display: "Lilita One", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --color-game-cyan: var(--game-cyan);
   --color-game-yellow: var(--game-yellow);
   --color-game-ink: var(--game-ink);
@@ -46,8 +46,8 @@
 
 :root {
   --radius: 0.5rem;
-  --font-display: "Lilita One", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono-race: "JetBrains Mono", ui-monospace, monospace;
   --background: oklch(0.94 0.055 210);
   --foreground: oklch(0.3 0.075 300);
@@ -157,22 +157,3 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-/* Skolplus-inspired refresh: ink outlines, sky blue, marigold, neon-green hover. */
-:root {
-  --background: oklch(0.93 0.04 225);
-  --secondary: oklch(0.94 0.03 205);
-  --border: oklch(0.2 0 0);
-  --game-cyan: oklch(0.74 0.11 235);
-  --game-yellow: oklch(0.82 0.16 75);
-  --game-ink: oklch(0.2 0 0);
-  --hover-green: oklch(0.92 0.17 140);
-  --shadow-game: -3px 3px 6px color-mix(in oklch, var(--game-ink) 30%, transparent);
-}
-.game-panel { border: 4px solid var(--game-ink); border-radius: 8px; }
-.game-button { border: 4px solid var(--game-ink); border-radius: 6px; box-shadow: -3px 3px 0 var(--game-ink); }
-.game-button:hover { background: var(--hover-green) !important; color: var(--game-ink) !important; }
-.game-button-outline { border-color: var(--game-ink); box-shadow: -3px 3px 0 var(--game-ink); }
-.stat-tile { border: 3px solid var(--game-ink); border-bottom-width: 6px; border-radius: 8px; }
-.track-lane { border: 3px solid var(--game-ink); border-radius: 6px; }
-.brand-wordmark { font-weight: 400; }
