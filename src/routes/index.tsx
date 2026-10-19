@@ -40,13 +40,13 @@ export const Route = createFileRoute("/")({
   ),
   head: () => ({
     meta: [
-      { title: "SpeakRacer — TypeRacer for your voice" },
+      { title: "SpeakRacer — Tongue twister races" },
       {
         name: "description",
         content:
           "Race against the clock by speaking famous quotes aloud. Live speech-to-text tracks your words per minute and accuracy, with a new random quote every race.",
       },
-      { property: "og:title", content: "SpeakRacer — TypeRacer for your voice" },
+      { property: "og:title", content: "SpeakRacer — Tongue twister races" },
       {
         property: "og:description",
         content:
