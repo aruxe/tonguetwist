@@ -5,6 +5,7 @@ import { ArrowRight, Lock, Mic } from "lucide-react";
 import { unlockSite } from "@/lib/gate.functions";
 import { saveGateToken } from "@/lib/gate-token";
 import { Button } from "@/components/ui/button";
+import tongueBackdrop from "@/assets/tongue-backdrop.png";
 
 export const Route = createFileRoute("/unlock")({
   head: () => ({
@@ -40,10 +41,11 @@ function Unlock() {
   }
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-background px-6 py-12">
+    <div className="unlock-arena relative isolate flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-background px-6 py-12">
+      <img src={tongueBackdrop} alt="Glossy red tongues tangled together on a light blue background" width={1536} height={1024} className="absolute inset-0 -z-20 h-full w-full object-cover" />
       <div className="brand-wordmark text-center"><span>Speak</span><span>Racer</span></div>
       <form onSubmit={onSubmit} className="game-panel w-full max-w-sm bg-card p-8 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[5px] border-4 border-game-ink bg-primary text-primary-foreground"><Mic className="h-7 w-7" /></div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 border-card bg-primary text-primary-foreground"><Mic className="h-7 w-7" /></div>
         <h1 className="mt-3 font-display text-4xl font-bold">
           Hello
         </h1>
@@ -55,7 +57,7 @@ function Unlock() {
           autoComplete="current-password"
           aria-label="Password"
           placeholder="Password"
-          className="mt-6 w-full rounded-[5px] border-2 border-border bg-card px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+          className="mt-6 w-full rounded-xl border-2 border-border bg-secondary px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
         />
         {error && <p className="mt-3 text-sm text-destructive">Incorrect password</p>}
         <Button
