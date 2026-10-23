@@ -190,7 +190,7 @@ export function useSpeechRace(excerptText: string) {
     setPhase("racing");
   }, []);
 
-  const start = useCallback(async (textOverride?: string) => {
+  const start = useCallback(async (textOverride?: string, countdownSecs = 4) => {
     const text = textOverride ?? excerptText;
     setError(null);
     setWords(buildWords(text));
@@ -204,10 +204,10 @@ export function useSpeechRace(excerptText: string) {
     raceBegunRef.current = false;
     setPhase("connecting");
 
-    // 4-second countdown; the mic connection wakes up in parallel. The race
+    // Countdown; the mic connection wakes up in parallel. The race
     // timer starts only once BOTH the countdown has run out and the
     // Deepgram connection is live.
-    let remaining = 4;
+    let remaining = Math.max(1, countdownSecs);
     setCountdown(remaining);
     countdownTimerRef.current = window.setInterval(() => {
       remaining -= 1;

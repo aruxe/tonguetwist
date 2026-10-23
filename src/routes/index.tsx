@@ -1,20 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy, AudioLines, Crown } from "lucide-react";
+import { Flag, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
-import {
-  getRandomTongueTwister,
-  reportProblematicTwister,
-} from "@/lib/twisters.functions";
+import { reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
+import { useMatchmaking, MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import {
   buildTranscriptDisplay,
   computeAccuracy,
   computeWpm,
 } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
-import { RaceTrack } from "@/components/RaceTrack";
+import { RaceTrack, type Lane } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/tongue-backdrop.png";
 import {
@@ -60,28 +58,21 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>({ text: "Loading a tongue twister", author: "Tongue twister" });
+  const [quote, setQuote] = useState<Quote>({ text: "Find a race to get your tongue twister", author: "Tongue twister" });
   const source = "twisters" as const;
-  const [loadingText, setLoadingText] = useState(false);
   const [reportedText, setReportedText] = useState<string | null>(null);
   const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
+  const mm = useMatchmaking();
 
-  const fetchNext = async (current?: Quote): Promise<Quote> => {
-    setLoadingText(true);
-    try {
-      return await getRandomTongueTwister({ data: { excludeText: current?.text } });
-    } catch {
-      return current ?? quote;
-    } finally {
-      setLoadingText(false);
-    }
-  };
-
+  // A match was found: load its twister and count down to the shared start.
   useEffect(() => {
-    fetchNext().then(setQuote);
+    if (!mm.match) return;
+    setQuote({ text: mm.match.text, author: mm.match.author });
+    const secs = Math.round((mm.match.startAt - Date.now()) / 1000);
+    race.start(mm.match.text, secs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mm.match?.roomId]);
 
   const correctCount = race.words.filter((w) => w.status === "correct").length;
   const wpm = computeWpm(correctCount, race.elapsedMs);
@@ -95,34 +86,46 @@ function Index() {
   );
 
   const racing = race.phase === "racing";
-  const connecting = race.phase === "connecting" || loadingText;
+  const connecting = race.phase === "connecting";
   const finished = race.phase === "finished";
+  const searching = mm.searching;
 
-  const startRace = async () => {
-    if (finished) {
-      const next = await fetchNext(quote);
-      setQuote(next);
-      race.start(next.text);
-    } else {
-      race.start(quote.text);
-    }
-  };
+  // Share my progress with the other racers.
+  useEffect(() => {
+    if (!mm.match) return;
+    mm.sendProgress({
+      correct: correctCount,
+      wpm,
+      finishMs: finished ? Date.now() - mm.match.startAt : null,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [correctCount, finished, mm.match?.roomId]);
 
-  const shuffle = async () => {
-    if (racing || connecting) return;
+  const total = race.words.length || 1;
+  const lanes: Lane[] = (mm.match?.players ?? []).map((p) => {
+    const pr = mm.progress[p.id];
+    return {
+      id: p.id,
+      name: p.name,
+      pct: Math.min(100, ((pr?.correct ?? 0) / total) * 100),
+      wpm: pr?.wpm ?? 0,
+      you: p.id === mm.myId,
+      finishMs: pr?.finishMs ?? null,
+    };
+  });
+
+  const startRace = () => {
     race.stop();
-    setQuote(await fetchNext(quote));
+    mm.findRace();
   };
 
   const reportTwister = async () => {
     if (racing || connecting || reportedText === quote.text) return;
-    race.stop();
     try {
       await reportProblematicTwister({ data: { text: quote.text } });
       setReportedText(quote.text);
-      setQuote(await fetchNext(quote));
     } catch {
-      // Reporting failed silently — keep the current twister.
+      // Reporting failed silently.
     }
   };
 
@@ -152,11 +155,12 @@ function Index() {
 
         {/* Race track */}
         <RaceTrack
-          phase={race.phase}
-          elapsedMs={race.elapsedMs}
-          correctCount={correctCount}
-          totalWords={race.words.length}
-          wpm={wpm}
+          lanes={lanes}
+          waiting={
+            searching
+              ? `Waiting for at least ${MIN_PLAYERS} racers (up to ${MAX_PLAYERS})…`
+              : "Press “Find a race” to join other online racers."
+          }
         />
 
         {/* The text to speak */}
@@ -247,6 +251,23 @@ function Index() {
                 Cancel
               </Button>
             </>
+          ) : searching ? (
+            <>
+              <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
+                <Users className="h-5 w-5 animate-pulse" />
+                <span className="text-base font-semibold">
+                  Waiting for players… {Math.max(1, mm.waitingCount)}/{MIN_PLAYERS}+ (max {MAX_PLAYERS})
+                </span>
+              </div>
+              <Button
+                variant="gameOutline"
+                onClick={mm.cancel}
+                className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+              >
+                <Square className="h-4 w-4" />
+                Cancel
+              </Button>
+            </>
           ) : !racing ? (
             <Button
               variant="game"
@@ -255,7 +276,7 @@ function Index() {
               className="h-16 gap-3 px-10 text-lg disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
-              {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
+              {connecting ? "Connecting…" : finished ? "Find another race" : "Find a race"}
             </Button>
           ) : (
             <Button
@@ -279,7 +300,7 @@ function Index() {
           )}
         </div>
 
-        {/* Quote info + shuffle */}
+        {/* Text info + report */}
         <section className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-border py-5">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -293,18 +314,6 @@ function Index() {
             </div>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Button
-              variant="gameOutline"
-              onClick={shuffle}
-              disabled={racing || connecting}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-                (racing || connecting) && "opacity-50",
-              )}
-            >
-              <Shuffle className="h-4 w-4" />
-              Shuffle
-            </Button>
             {source === "twisters" && (
               <>
                 <Button
