@@ -155,11 +155,12 @@ function Index() {
 
         {/* Race track */}
         <RaceTrack
-          phase={race.phase}
-          elapsedMs={race.elapsedMs}
-          correctCount={correctCount}
-          totalWords={race.words.length}
-          wpm={wpm}
+          lanes={lanes}
+          waiting={
+            searching
+              ? `Waiting for at least ${MIN_PLAYERS} racers (up to ${MAX_PLAYERS})…`
+              : "Press “Find a race” to join other online racers."
+          }
         />
 
         {/* The text to speak */}
