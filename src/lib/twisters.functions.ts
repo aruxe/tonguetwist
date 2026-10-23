@@ -15,7 +15,8 @@ export const getRandomTongueTwister = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await supabaseAdmin
       .from("tongue_twisters")
-      .select("text, problematic");
+      .select("text, problematic")
+      .gte("char_count", MIN_CHARS);
     if (error) throw new Error(error.message);
     const pool = (rows ?? []).filter((r) => r.text && r.text !== data.excludeText);
     const clean = pool.filter((r) => !r.problematic);
