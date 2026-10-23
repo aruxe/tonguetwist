@@ -30,9 +30,10 @@ import {
 export const Route = createFileRoute("/")({
   // Client-side loader so the stored unlock token can be sent (iframe previews may block cookies).
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({
-    room: typeof s.room === "string" && /^[a-z0-9]{4,12}$/.test(s.room) ? s.room : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): { room?: string } => {
+    const r = s["room"];
+    return typeof r === "string" && /^[a-z0-9]{4,12}$/.test(r) ? { room: r } : {};
+  },
   loader: () => requireSiteUnlocked(),
   errorComponent: ({ reset }) => (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
