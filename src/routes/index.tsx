@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
-import { reportProblematicTwister } from "@/lib/twisters.functions";
+import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
 import { useMatchmaking, MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import {
@@ -70,12 +70,16 @@ function Index() {
   const [reportedText, setReportedText] = useState<string | null>(null);
   const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
+  const [botMatch, setBotMatch] = useState<{ startAt: number; bots: { id: string; name: string; wpm: number }[] } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [myFinishMs, setMyFinishMs] = useState<number | null>(null);
   const mm = useMatchmaking();
   const { room } = Route.useSearch();
   const navigate = Route.useNavigate();
   const inviteLink = (code: string) => `${window.location.origin}/?room=${code}`;
   const inviteFriends = async () => {
     race.stop();
+    setBotMatch(null);
     const code = Math.random().toString(36).slice(2, 8);
     void navigate({ search: { room: code }, replace: true });
     mm.findRace(code);
@@ -96,6 +100,32 @@ function Index() {
     race.start(mm.match.text, secs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mm.match?.roomId]);
+
+  // Bot clock keeps running after you finish so bots always complete the race.
+  useEffect(() => {
+    if (!botMatch || !(race.phase === "racing" || race.phase === "finished" || race.phase === "connecting")) return;
+    const t = window.setInterval(() => setNow(Date.now()), 200);
+    return () => window.clearInterval(t);
+  }, [botMatch, race.phase]);
+
+  const raceWithBots = async () => {
+    race.stop();
+    mm.cancel();
+    try {
+      const tw = await getRandomTongueTwister({ data: { excludeText: quote.text } });
+      const names = ["Chatterbox", "Motormouth", "Babbler", "Rapid Randy", "Gabby"].sort(() => Math.random() - 0.5);
+      const count = 2 + Math.floor(Math.random() * 3);
+      setQuote({ text: tw.text, author: tw.author });
+      setMyFinishMs(null);
+      setBotMatch({
+        startAt: Date.now() + 4000,
+        bots: names.slice(0, count).map((n, i) => ({ id: `bot-${i}`, name: n, wpm: 20 + Math.floor(Math.random() * 46) })),
+      });
+      race.start(tw.text, 4);
+    } catch {
+      toast.error("Could not load a tongue twister.");
+    }
+  };
 
   const correctCount = race.words.filter((w) => w.status === "correct").length;
   const wpm = computeWpm(correctCount, race.elapsedMs);
@@ -124,8 +154,21 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [correctCount, finished, mm.match?.roomId]);
 
+  useEffect(() => {
+    if (botMatch && finished && myFinishMs === null) setMyFinishMs(Date.now() - botMatch.startAt);
+  }, [finished, botMatch, myFinishMs]);
+
   const total = race.words.length || 1;
-  const lanes: Lane[] = (mm.match?.players ?? [])
+  const botElapsed = botMatch ? Math.max(0, now - botMatch.startAt) : 0;
+  const botLanes: Lane[] | null = botMatch && race.phase !== "idle" ? [
+    { id: "me", name: "You", pct: (correctCount / total) * 100, wpm, you: true, finishMs: myFinishMs },
+    ...botMatch.bots.map((b) => {
+      const done = Math.min(total, Math.floor((botElapsed / 60000) * b.wpm));
+      const fin = (total / b.wpm) * 60000;
+      return { id: b.id, name: b.name, pct: (done / total) * 100, wpm: b.wpm, you: false, finishMs: done >= total ? fin : null };
+    }),
+  ] : null;
+  const lanes: Lane[] = botLanes ?? (mm.match?.players ?? [])
     .map((p) => {
       const pr = mm.progress[p.id];
       return {
@@ -142,6 +185,7 @@ function Index() {
 
   const startRace = () => {
     race.stop();
+    setBotMatch(null);
     mm.findRace(mm.roomCode ?? room ?? null);
   };
   const leavePrivate = () => {
@@ -327,6 +371,12 @@ function Index() {
             >
               <Square className="h-5 w-5" />
               Stop
+            </Button>
+          )}
+          {!racing && !searching && !connecting && (
+            <Button variant="gameOutline" onClick={raceWithBots} className="h-16 gap-2 px-8 text-lg">
+              <Users className="h-5 w-5" />
+              Race with bots
             </Button>
           )}
           {!racing && !searching && !connecting && !room ? (
