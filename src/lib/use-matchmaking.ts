@@ -44,6 +44,9 @@ export function useMatchmaking() {
   const matchRef = useRef<Match | null>(null);
   const hostingRef = useRef(false);
   const joinedAtRef = useRef(0);
+  const [roomCode, setRoomCode] = useState<string | null>(null);
+  const [isHost, setIsHost] = useState(false);
+  const waitingRef = useRef<{ id: string }[]>([]);
 
   const leaveLobby = useCallback(() => {
     if (lobbyRef.current) {
@@ -88,7 +91,29 @@ export function useMatchmaking() {
     joinRoom(m);
   }, [myId, leaveLobby, joinRoom]);
 
-  const findRace = useCallback(() => {
+  const hostMatch = useCallback(async (ch: RealtimeChannel, chosen: { id: string }[]) => {
+    if (hostingRef.current) return;
+    hostingRef.current = true;
+    try {
+      const twister = await getRandomTongueTwister({ data: {} });
+      const m: Match = {
+        roomId: `${myId}-${Date.now()}`,
+        text: twister.text,
+        author: twister.author,
+        startAt: Date.now() + MATCH_COUNTDOWN_MS,
+        players: chosen.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })),
+      };
+      await ch.send({ type: "broadcast", event: "match", payload: m });
+      acceptMatch(m);
+    } finally {
+      window.setTimeout(() => { hostingRef.current = false; }, 3000);
+    }
+  }, [myId, acceptMatch]);
+
+  /** Private rooms (invite code) wait for the host to press start; public lobby auto-starts. */
+  const findRace = useCallback((code: string | null = null) => {
+    setRoomCode(code);
+    setIsHost(false);
     leaveRoom();
     leaveLobby();
     matchRef.current = null;
@@ -98,7 +123,7 @@ export function useMatchmaking() {
     hostingRef.current = false;
     joinedAtRef.current = Date.now();
 
-    const ch = supabase.channel("speakracer-lobby", {
+    const ch = supabase.channel(code ? `speakracer-private-${code}` : "speakracer-lobby", {
       config: { presence: { key: myId }, broadcast: { self: true } },
     });
 
@@ -111,26 +136,11 @@ export function useMatchmaking() {
         .filter((p) => p.waiting)
         .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
       setWaitingCount(waiting.length);
-      if (waiting.length < MIN_PLAYERS || waiting[0]?.id !== myId || hostingRef.current) return;
-
-      hostingRef.current = true;
-      const chosen = waiting.slice(0, MAX_PLAYERS);
-      void (async () => {
-        try {
-          const twister = await getRandomTongueTwister({ data: {} });
-          const m: Match = {
-            roomId: `${myId}-${Date.now()}`,
-            text: twister.text,
-            author: twister.author,
-            startAt: Date.now() + MATCH_COUNTDOWN_MS,
-            players: chosen.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })),
-          };
-          await ch.send({ type: "broadcast", event: "match", payload: m });
-          acceptMatch(m);
-        } finally {
-          window.setTimeout(() => { hostingRef.current = false; }, 3000);
-        }
-      })();
+      waitingRef.current = waiting;
+      const host = waiting[0]?.id === myId;
+      setIsHost(host);
+      if (code || waiting.length < MIN_PLAYERS || !host) return;
+      void hostMatch(ch, waiting.slice(0, MAX_PLAYERS));
     });
 
     ch.subscribe((status) => {
@@ -139,7 +149,13 @@ export function useMatchmaking() {
       }
     });
     lobbyRef.current = ch;
-  }, [myId, acceptMatch, leaveLobby, leaveRoom]);
+  }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom]);
+
+  const startPrivate = useCallback(() => {
+    const ch = lobbyRef.current;
+    if (!ch || waitingRef.current.length < MIN_PLAYERS) return;
+    void hostMatch(ch, waitingRef.current.slice(0, MAX_PLAYERS));
+  }, [hostMatch]);
 
   const cancel = useCallback(() => {
     leaveLobby();
@@ -153,5 +169,5 @@ export function useMatchmaking() {
 
   useEffect(() => () => { leaveLobby(); leaveRoom(); }, [leaveLobby, leaveRoom]);
 
-  return { myId, searching, waitingCount, match, progress, findRace, cancel, sendProgress };
+  return { myId, searching, waitingCount, match, progress, findRace, cancel, sendProgress, roomCode, isHost, startPrivate };
 }

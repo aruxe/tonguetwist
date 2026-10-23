@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
+import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
 import { reportProblematicTwister } from "@/lib/twisters.functions";
@@ -11,6 +11,7 @@ import {
   computeAccuracy,
   computeWpm,
 } from "@/lib/speech-race";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { RaceTrack, type Lane } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,12 @@ import {
 export const Route = createFileRoute("/")({
   // Client-side loader so the stored unlock token can be sent (iframe previews may block cookies).
   ssr: false,
+  validateSearch: (s: Record<string, unknown>): { room?: string } => {
+    const r = s["room"];
+    // Remember the invite across the password screen.
+    if (typeof r === "string" && typeof window !== "undefined") sessionStorage.setItem("speakracer-room", r);
+    return typeof r === "string" && /^[a-z0-9]{4,12}$/.test(r) ? { room: r } : {};
+  },
   loader: () => requireSiteUnlocked(),
   errorComponent: ({ reset }) => (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
@@ -64,6 +71,22 @@ function Index() {
   const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
   const mm = useMatchmaking();
+  const { room } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const inviteLink = (code: string) => `${window.location.origin}/?room=${code}`;
+  const inviteFriends = async () => {
+    race.stop();
+    const code = Math.random().toString(36).slice(2, 8);
+    void navigate({ search: { room: code }, replace: true });
+    mm.findRace(code);
+    try { await navigator.clipboard.writeText(inviteLink(code)); toast.success("Invite link copied — send it to your friends!"); }
+    catch { toast.message("Share this link: " + inviteLink(code)); }
+  };
+  const copyInvite = async () => {
+    if (!mm.roomCode) return;
+    try { await navigator.clipboard.writeText(inviteLink(mm.roomCode)); toast.success("Invite link copied!"); }
+    catch { toast.message("Share this link: " + inviteLink(mm.roomCode)); }
+  };
 
   // A match was found: load its twister and count down to the shared start.
   useEffect(() => {
@@ -119,7 +142,11 @@ function Index() {
 
   const startRace = () => {
     race.stop();
-    mm.findRace();
+    mm.findRace(mm.roomCode ?? room ?? null);
+  };
+  const leavePrivate = () => {
+    mm.cancel();
+    void navigate({ search: {}, replace: true });
   };
 
   const reportTwister = async () => {
@@ -259,12 +286,23 @@ function Index() {
               <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
                 <Users className="h-5 w-5 animate-pulse" />
                 <span className="text-base font-semibold">
-                  Waiting for players… {Math.max(1, mm.waitingCount)}/{MIN_PLAYERS}+ (max {MAX_PLAYERS})
+                  {mm.roomCode ? "Private room" : "Waiting for players"}… {Math.max(1, mm.waitingCount)}/{MIN_PLAYERS}+ (max {MAX_PLAYERS})
                 </span>
               </div>
+              {mm.roomCode && (
+                <Button variant="gameOutline" onClick={copyInvite} className="h-14 gap-2 px-6">
+                  <Link2 className="h-4 w-4" />
+                  Copy invite link
+                </Button>
+              )}
+              {mm.roomCode && mm.isHost && (
+                <Button variant="game" onClick={mm.startPrivate} disabled={mm.waitingCount < MIN_PLAYERS} className="h-14 px-6 disabled:opacity-60">
+                  Start race
+                </Button>
+              )}
               <Button
                 variant="gameOutline"
-                onClick={mm.cancel}
+                onClick={mm.roomCode ? leavePrivate : mm.cancel}
                 className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
               >
                 <Square className="h-4 w-4" />
@@ -279,7 +317,7 @@ function Index() {
               className="h-16 gap-3 px-10 text-lg disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
-              {connecting ? "Connecting…" : finished ? "Find another race" : "Find a race"}
+              {connecting ? "Connecting…" : room ? (finished ? "Race friends again" : "Join friends' race") : finished ? "Find another race" : "Find a race"}
             </Button>
           ) : (
             <Button
@@ -291,6 +329,16 @@ function Index() {
               Stop
             </Button>
           )}
+          {!racing && !searching && !connecting && !room ? (
+            <Button variant="gameOutline" onClick={inviteFriends} className="h-16 gap-2 px-8 text-lg">
+              <Link2 className="h-5 w-5" />
+              Invite friends
+            </Button>
+          ) : !racing && !searching && room ? (
+            <Button variant="gameOutline" onClick={leavePrivate} className="h-16 px-8 text-lg">
+              Leave private room
+            </Button>
+          ) : null}
           {(finished || race.phase === "error") && (
             <Button
               variant="gameOutline"

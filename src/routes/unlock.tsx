@@ -35,7 +35,9 @@ function Unlock() {
     setBusy(false);
     if (res.ok) {
       saveGateToken(res.token);
-      await router.navigate({ to: "/" });
+      const room = sessionStorage.getItem("speakracer-room") ?? undefined;
+      sessionStorage.removeItem("speakracer-room");
+      await router.navigate({ to: "/", search: room ? { room } : {} });
     }
     else setError(true);
   }
