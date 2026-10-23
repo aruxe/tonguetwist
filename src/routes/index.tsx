@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
+import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
 import { reportProblematicTwister } from "@/lib/twisters.functions";
@@ -11,6 +11,7 @@ import {
   computeAccuracy,
   computeWpm,
 } from "@/lib/speech-race";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { RaceTrack, type Lane } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
@@ -315,16 +316,6 @@ function Index() {
               <Mic className="h-5 w-5" />
               {connecting ? "Connecting…" : room ? (finished ? "Race friends again" : "Join friends' race") : finished ? "Find another race" : "Find a race"}
             </Button>
-          ) : null}
-          {!racing && !searching && !connecting && !room ? (
-            <Button variant="gameOutline" onClick={inviteFriends} className="h-16 gap-2 px-8 text-lg">
-              <Link2 className="h-5 w-5" />
-              Invite friends
-            </Button>
-          ) : !racing && !searching && room ? (
-            <Button variant="gameOutline" onClick={leavePrivate} className="h-16 px-8 text-lg">
-              Leave private room
-            </Button>
           ) : (
             <Button
               variant="destructive"
@@ -335,6 +326,16 @@ function Index() {
               Stop
             </Button>
           )}
+          {!racing && !searching && !connecting && !room ? (
+            <Button variant="gameOutline" onClick={inviteFriends} className="h-16 gap-2 px-8 text-lg">
+              <Link2 className="h-5 w-5" />
+              Invite friends
+            </Button>
+          ) : !racing && !searching && room ? (
+            <Button variant="gameOutline" onClick={leavePrivate} className="h-16 px-8 text-lg">
+              Leave private room
+            </Button>
+          ) : null}
           {(finished || race.phase === "error") && (
             <Button
               variant="gameOutline"
