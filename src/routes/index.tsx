@@ -1,20 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Mic, RotateCcw, Shuffle, Square, Trophy, AudioLines, Crown } from "lucide-react";
+import { Flag, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
-import {
-  getRandomTongueTwister,
-  reportProblematicTwister,
-} from "@/lib/twisters.functions";
+import { reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
+import { useMatchmaking, MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import {
   buildTranscriptDisplay,
   computeAccuracy,
   computeWpm,
 } from "@/lib/speech-race";
 import { cn } from "@/lib/utils";
-import { RaceTrack } from "@/components/RaceTrack";
+import { RaceTrack, type Lane } from "@/components/RaceTrack";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/tongue-backdrop.png";
 import {
