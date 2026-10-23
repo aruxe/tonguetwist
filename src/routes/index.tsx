@@ -32,6 +32,8 @@ export const Route = createFileRoute("/")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { room?: string } => {
     const r = s["room"];
+    // Remember the invite across the password screen.
+    if (typeof r === "string" && typeof window !== "undefined") sessionStorage.setItem("speakracer-room", r);
     return typeof r === "string" && /^[a-z0-9]{4,12}$/.test(r) ? { room: r } : {};
   },
   loader: () => requireSiteUnlocked(),
