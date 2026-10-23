@@ -250,6 +250,23 @@ function Index() {
                 Cancel
               </Button>
             </>
+          ) : searching ? (
+            <>
+              <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
+                <Users className="h-5 w-5 animate-pulse" />
+                <span className="text-base font-semibold">
+                  Waiting for players… {Math.max(1, mm.waitingCount)}/{MIN_PLAYERS}+ (max {MAX_PLAYERS})
+                </span>
+              </div>
+              <Button
+                variant="gameOutline"
+                onClick={mm.cancel}
+                className="inline-flex items-center gap-2 h-14 rounded-xl border border-border bg-card px-6 py-4 font-semibold text-foreground transition-colors hover:bg-accent"
+              >
+                <Square className="h-4 w-4" />
+                Cancel
+              </Button>
+            </>
           ) : !racing ? (
             <Button
               variant="game"
@@ -258,7 +275,7 @@ function Index() {
               className="h-16 gap-3 px-10 text-lg disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
-              {connecting ? "Connecting…" : finished ? "Race again" : "Start racing"}
+              {connecting ? "Connecting…" : finished ? "Find another race" : "Find a race"}
             </Button>
           ) : (
             <Button
@@ -282,7 +299,7 @@ function Index() {
           )}
         </div>
 
-        {/* Quote info + shuffle */}
+        {/* Text info + report */}
         <section className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-border py-5">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -296,18 +313,6 @@ function Index() {
             </div>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Button
-              variant="gameOutline"
-              onClick={shuffle}
-              disabled={racing || connecting}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-                (racing || connecting) && "opacity-50",
-              )}
-            >
-              <Shuffle className="h-4 w-4" />
-              Shuffle
-            </Button>
             {source === "twisters" && (
               <>
                 <Button
