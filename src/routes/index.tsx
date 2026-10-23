@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { RaceTrack, type Lane } from "@/components/RaceTrack";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/tongue-backdrop.png";
 import {
@@ -487,7 +488,7 @@ function Index() {
         </section>
       </div>
 
-
+      <SiteFooter />
     </div>
   );
 }
