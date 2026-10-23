@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
 import { requireSiteUnlocked } from "@/lib/gate.functions";
@@ -218,7 +218,7 @@ function Index() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
+            <div className="inline-flex items-center gap-2 rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
             <Button asChild variant="gameOutline" className="h-10 px-4 text-sm">
               <Link to="/about">About</Link>
             </Button>
