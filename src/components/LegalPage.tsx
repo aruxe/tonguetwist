@@ -6,7 +6,7 @@ import tongueBackdrop from "@/assets/tongue-backdrop.png";
 
 export type LegalSection = {
   heading: string;
-  body: string[];
+  body?: string[];
   bullets?: string[];
 };
 
@@ -57,7 +57,7 @@ export function LegalPage({
         {sections.map((s) => (
           <section key={s.heading} className="game-panel bg-card p-5 sm:p-8">
             <h2 className="font-display text-xl font-bold text-game-ink">{s.heading}</h2>
-            {s.body.map((p, i) => (
+            {s.body?.map((p, i) => (
               <p key={i} className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {p}
               </p>
