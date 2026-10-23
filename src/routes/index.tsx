@@ -183,11 +183,11 @@ function Index() {
         </section>
 
 
-        {/* Deepgram hears */}
+        {/* Utterance */}
         {racing && (
           <section className="game-panel bg-card p-5">
             <div className="race-label text-game-ink">
-              <AudioLines className="h-5 w-5 text-primary" /> Deepgram hears
+              <AudioLines className="h-5 w-5 text-primary" /> Utterance
             </div>
             <p className="font-race mt-3 leading-relaxed">
               {hears.accepted
