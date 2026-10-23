@@ -107,9 +107,9 @@ export function useMatchmaking() {
     ch.on("presence", { event: "sync" }, () => {
       const state = ch.presenceState<LobbyMeta>();
       const waiting = Object.entries(state)
-        .map(([id, metas]) => ({ id, meta: metas[0] }))
-        .filter((p) => p.meta?.waiting)
-        .sort((a, b) => a.meta.joinedAt - b.meta.joinedAt || a.id.localeCompare(b.id));
+        .map(([id, metas]) => ({ id, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting }))
+        .filter((p) => p.waiting)
+        .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
       setWaitingCount(waiting.length);
       if (waiting.length < MIN_PLAYERS || waiting[0]?.id !== myId || hostingRef.current) return;
 
