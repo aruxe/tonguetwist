@@ -49,8 +49,6 @@ export function useSpeechRace(excerptText: string) {
   const [error, setError] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [slipEvent, setSlipEvent] = useState(0);
-  const committedWrongRef = useRef(0);
 
   const wsRef = useRef<WebSocket | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -125,20 +123,11 @@ export function useSpeechRace(excerptText: string) {
   }, [excerptText, phase]);
 
   const applyProgress = useCallback(
-    (spoken: string[], liveInterim: string, isFinal = false) => {
+    (spoken: string[], liveInterim: string) => {
       const all = liveInterim
         ? [...spoken, ...tokenize(liveInterim)]
         : spoken;
       const result = matchProgress(targetNormsRef.current, all);
-
-      // Only committed recognition triggers a slip: interim fragments can
-      // still become a correct word as Deepgram revises them.
-      if (isFinal) {
-        if (result.wrong > committedWrongRef.current) {
-          setSlipEvent((event) => event + 1);
-        }
-        committedWrongRef.current = result.wrong;
-      }
 
       // The clock starts on the first correctly matched word, not at "GO".
       if (result.cursor > 0 && startTimeRef.current === 0) {
@@ -214,8 +203,6 @@ export function useSpeechRace(excerptText: string) {
     countdownDoneRef.current = false;
     raceBegunRef.current = false;
     setPhase("connecting");
-    setSlipEvent(0);
-    committedWrongRef.current = 0;
 
     // 4-second countdown; the mic connection wakes up in parallel. The race
     // timer starts only once BOTH the countdown has run out and the
@@ -282,7 +269,7 @@ export function useSpeechRace(excerptText: string) {
           ];
           setSpokenSoFar(finalWordsRef.current);
           setInterim("");
-          applyProgress(finalWordsRef.current, "", true);
+          applyProgress(finalWordsRef.current, "");
         } else {
           setInterim(transcript);
           applyProgress(finalWordsRef.current, transcript);
@@ -328,7 +315,6 @@ export function useSpeechRace(excerptText: string) {
     error,
     elapsedMs,
     countdown,
-    slipEvent,
     start,
     stop,
     spokenSoFar,

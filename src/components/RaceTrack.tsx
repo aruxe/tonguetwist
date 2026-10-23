@@ -30,22 +30,10 @@ interface Props {
   correctCount: number;
   totalWords: number;
   wpm: number;
-  slipEvent: number;
 }
 
-export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm, slipEvent }: Props) {
+export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm }: Props) {
   const [bots, setBots] = useState<Bot[]>([]);
-  const [slipping, setSlipping] = useState(false);
-
-  useEffect(() => {
-    if (phase !== "racing" || slipEvent === 0) {
-      setSlipping(false);
-      return;
-    }
-    setSlipping(true);
-    const timeout = window.setTimeout(() => setSlipping(false), 1100);
-    return () => window.clearTimeout(timeout);
-  }, [phase, slipEvent]);
 
   useEffect(() => {
     if (phase === "connecting" || bots.length === 0) setBots(makeBots());
@@ -112,6 +100,18 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm, sli
   }, [finished, botMs, bots]);
   void elapsedMs;
 
+  // The first tongue to cross the line sets the bar; every racer that crosses
+  // later wears the twisted tongue. Your crossing time is frozen at your
+  // finish, so bots trailing in behind you never demote you.
+  const firstCrossMs = useMemo(() => {
+    let m: number | null = finished ? playerFinishMsRef.current : null;
+    for (const b of botState) {
+      if (b.finishMs <= botMs && (m === null || b.finishMs < m)) m = b.finishMs;
+    }
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, botMs, bots]);
+
   const lanes = [
     {
       name: "You",
@@ -119,7 +119,11 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm, sli
       color: "text-primary border-primary",
       wpm,
       you: true,
-      slipping,
+      beaten:
+        finished &&
+        playerFinishMsRef.current !== null &&
+        firstCrossMs !== null &&
+        playerFinishMsRef.current > firstCrossMs,
     },
     ...botState.map((b) => ({
       name: b.name,
@@ -127,7 +131,8 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm, sli
       color: b.color,
       wpm: b.wpm,
       you: false,
-      slipping: false,
+      beaten:
+        b.finishMs <= botMs && firstCrossMs !== null && b.finishMs > firstCrossMs,
     })),
   ];
 
@@ -161,12 +166,11 @@ export function RaceTrack({ phase, elapsedMs, correctCount, totalWords, wpm, sli
                   style={{ left: `calc(${l.pct}% - ${l.pct * 0.64}px)` }}
                 >
                   <img
-                    key={l.you ? slipEvent : l.name}
-                    src={l.slipping ? twistedTongue.url : racerTongue}
+                    src={l.beaten ? twistedTongue.url : racerTongue}
                     alt=""
-                    width={l.slipping ? 1508 : 1376}
-                    height={l.slipping ? 828 : 768}
-                    className={cn("racer-piece w-16", l.slipping && "racer-slip")}
+                    width={l.beaten ? 1508 : 1376}
+                    height={l.beaten ? 828 : 768}
+                    className="racer-piece w-16"
                   />
                 </div>
               </div>

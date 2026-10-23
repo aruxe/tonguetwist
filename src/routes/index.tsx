@@ -44,13 +44,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Race by speaking tongue twisters aloud. Live speech recognition tracks your progress, speed and accuracy against rival racers.",
+          "Race against the clock by speaking famous quotes aloud. Live speech-to-text tracks your words per minute and accuracy, with a new random quote every race.",
       },
       { property: "og:title", content: "SpeakRacer — Tongue twister races" },
       {
         property: "og:description",
         content:
-          "Race by speaking tongue twisters aloud. Live speech recognition tracks your progress, speed and accuracy against rival racers.",
+          "Race against the clock by speaking famous quotes aloud. Live speech-to-text tracks your words per minute and accuracy, with a new random quote every race.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -157,7 +157,6 @@ function Index() {
           correctCount={correctCount}
           totalWords={race.words.length}
           wpm={wpm}
-          slipEvent={race.slipEvent}
         />
 
         {/* The text to speak */}
