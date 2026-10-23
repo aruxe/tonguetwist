@@ -52,15 +52,15 @@ const SECTIONS: LegalSection[] = [
   },
   {
     heading: "During a race",
-    body: ["The other racers in your race can see:"],
+    body: [
+      "The other racers in your race can see:",
+      "That progress travels through a live relay between the browsers in your race and is not written to a table — when the race ends or you leave, it is gone. The relay only ever sees these small numbers and the guest label.",
+    ],
     bullets: [
       "A guest label — Guest 1, Guest 2, and so on. It is picked by position, not by you.",
       "How many words you have got right, your words per minute, and when you cross the line.",
       "Which lane your tongue is in, updating as you speak.",
     ],
-    body2: undefined,
-    intro:
-      "That progress travels through a live relay between the browsers in your race and is not written to a table — when the race ends or you leave, it is gone. The relay only ever sees these small numbers and the guest label.",
   },
   {
     heading: "What is stored",
