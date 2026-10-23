@@ -60,28 +60,21 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>({ text: "Loading a tongue twister", author: "Tongue twister" });
+  const [quote, setQuote] = useState<Quote>({ text: "Find a race to get your tongue twister", author: "Tongue twister" });
   const source = "twisters" as const;
-  const [loadingText, setLoadingText] = useState(false);
   const [reportedText, setReportedText] = useState<string | null>(null);
   const [confirmReport, setConfirmReport] = useState(false);
   const race = useSpeechRace(quote.text);
+  const mm = useMatchmaking();
 
-  const fetchNext = async (current?: Quote): Promise<Quote> => {
-    setLoadingText(true);
-    try {
-      return await getRandomTongueTwister({ data: { excludeText: current?.text } });
-    } catch {
-      return current ?? quote;
-    } finally {
-      setLoadingText(false);
-    }
-  };
-
+  // A match was found: load its twister and count down to the shared start.
   useEffect(() => {
-    fetchNext().then(setQuote);
+    if (!mm.match) return;
+    setQuote({ text: mm.match.text, author: mm.match.author });
+    const secs = Math.round((mm.match.startAt - Date.now()) / 1000);
+    race.start(mm.match.text, secs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mm.match?.roomId]);
 
   const correctCount = race.words.filter((w) => w.status === "correct").length;
   const wpm = computeWpm(correctCount, race.elapsedMs);
@@ -95,34 +88,46 @@ function Index() {
   );
 
   const racing = race.phase === "racing";
-  const connecting = race.phase === "connecting" || loadingText;
+  const connecting = race.phase === "connecting";
   const finished = race.phase === "finished";
+  const searching = mm.searching;
 
-  const startRace = async () => {
-    if (finished) {
-      const next = await fetchNext(quote);
-      setQuote(next);
-      race.start(next.text);
-    } else {
-      race.start(quote.text);
-    }
-  };
+  // Share my progress with the other racers.
+  useEffect(() => {
+    if (!mm.match) return;
+    mm.sendProgress({
+      correct: correctCount,
+      wpm,
+      finishMs: finished ? Date.now() - mm.match.startAt : null,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [correctCount, finished, mm.match?.roomId]);
 
-  const shuffle = async () => {
-    if (racing || connecting) return;
+  const total = race.words.length || 1;
+  const lanes: Lane[] = (mm.match?.players ?? []).map((p) => {
+    const pr = mm.progress[p.id];
+    return {
+      id: p.id,
+      name: p.name,
+      pct: Math.min(100, ((pr?.correct ?? 0) / total) * 100),
+      wpm: pr?.wpm ?? 0,
+      you: p.id === mm.myId,
+      finishMs: pr?.finishMs ?? null,
+    };
+  });
+
+  const startRace = () => {
     race.stop();
-    setQuote(await fetchNext(quote));
+    mm.findRace();
   };
 
   const reportTwister = async () => {
     if (racing || connecting || reportedText === quote.text) return;
-    race.stop();
     try {
       await reportProblematicTwister({ data: { text: quote.text } });
       setReportedText(quote.text);
-      setQuote(await fetchNext(quote));
     } catch {
-      // Reporting failed silently — keep the current twister.
+      // Reporting failed silently.
     }
   };
 
