@@ -146,7 +146,7 @@ function Index() {
   };
   const leavePrivate = () => {
     mm.cancel();
-    void navigate({ search: { room: undefined }, replace: true });
+    void navigate({ search: {}, replace: true });
   };
 
   const reportTwister = async () => {
