@@ -11,3 +11,4 @@
 - Treat quotes and tongue twisters as one shared race-content pool so shuffle and replay randomize across both sources; this keeps content selection consistent.
 - Keep the party-game presentation in global semantic tokens and game button variants; race and password logic remain independent of visual styling.
 - Site gate accepts either the encrypted session cookie or a signed token in the x-site-gate header (stored in localStorage, sent by function middleware); "/" uses ssr:false so its gate check runs client-side — embedded iframe previews often block cookies.
+- Multiplayer uses Supabase Realtime only (lobby presence + per-room broadcast, no DB tables); the longest-waiting lobby player hosts and broadcasts the match — avoids server state on stateless workers.
