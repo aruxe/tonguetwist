@@ -6,6 +6,7 @@ import { unlockSite } from "@/lib/gate.functions";
 import { saveGateToken } from "@/lib/gate-token";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/tongue-backdrop.png";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/unlock")({
   head: () => ({
@@ -72,6 +73,8 @@ function Unlock() {
         </Button>
         <div className="mt-6 flex items-center justify-center gap-2 text-xs font-bold uppercase text-muted-foreground"><Lock className="h-3 w-3" /> Private lobby</div>
       </form>
+
+      <SiteFooter />
     </div>
   );
 }

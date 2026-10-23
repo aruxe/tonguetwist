@@ -4,6 +4,7 @@ import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import { Button } from "@/components/ui/button";
 import tongueBackdrop from "@/assets/tongue-backdrop.png";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/about")({
   // Same client-side gate check as the race page, so the stored unlock token works in iframe previews.
@@ -224,6 +225,8 @@ function About() {
           </Button>
         </div>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }
