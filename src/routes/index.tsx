@@ -102,17 +102,20 @@ function Index() {
   }, [correctCount, finished, mm.match?.roomId]);
 
   const total = race.words.length || 1;
-  const lanes: Lane[] = (mm.match?.players ?? []).map((p) => {
-    const pr = mm.progress[p.id];
-    return {
-      id: p.id,
-      name: p.name,
-      pct: Math.min(100, ((pr?.correct ?? 0) / total) * 100),
-      wpm: pr?.wpm ?? 0,
-      you: p.id === mm.myId,
-      finishMs: pr?.finishMs ?? null,
-    };
-  });
+  const lanes: Lane[] = (mm.match?.players ?? [])
+    .map((p) => {
+      const pr = mm.progress[p.id];
+      return {
+        id: p.id,
+        name: p.name,
+        pct: Math.min(100, ((pr?.correct ?? 0) / total) * 100),
+        wpm: pr?.wpm ?? 0,
+        you: p.id === mm.myId,
+        finishMs: pr?.finishMs ?? null,
+      };
+    })
+    // Your lane always sits at the top of the track.
+    .sort((a, b) => Number(b.you) - Number(a.you));
 
   const startRace = () => {
     race.stop();
