@@ -39,6 +39,7 @@ export function RaceTrack({ lanes, waiting }: { lanes: Lane[]; waiting?: string 
         <div className="flex flex-col gap-3">
           {lanes.map((l, i) => {
             const beaten = l.finishMs !== null && firstCross !== null && l.finishMs > firstCross;
+            const winner = l.finishMs !== null && firstCross !== null && l.finishMs === firstCross;
             return (
               <div key={l.id} className="flex items-center gap-2 sm:gap-4">
                 <div className="w-20 shrink-0 text-sm sm:w-32">
@@ -49,7 +50,7 @@ export function RaceTrack({ lanes, waiting }: { lanes: Lane[]; waiting?: string 
                   </div>
                   <span className="text-xs font-bold text-muted-foreground">{l.wpm} WPM</span>
                 </div>
-                <div className={cn("track-lane relative h-16 min-w-0 flex-1", l.you && "track-lane-player")}>
+                <div className={cn("track-lane relative h-16 min-w-0 flex-1", l.you && "track-lane-player", winner && "track-lane-winner")}>
                   <div className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-border" />
                   <div className="absolute inset-y-0 left-3 right-0">
                     <div

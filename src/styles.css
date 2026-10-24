@@ -138,6 +138,40 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
 .race-label { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
 .track-lane { background: var(--secondary); border: 2px solid var(--border); border-radius: 12px; }
 .track-lane-player { background: color-mix(in oklch, var(--primary) 9%, var(--card)); border-color: color-mix(in oklch, var(--primary) 45%, var(--card)); }
+@property --winner-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes winner-shine { to { --winner-angle: 360deg; } }
+@keyframes winner-glow {
+  0%, 100% { box-shadow: 0 0 10px color-mix(in oklch, var(--game-yellow) 55%, transparent), 0 0 26px color-mix(in oklch, var(--game-yellow) 25%, transparent); }
+  50% { box-shadow: 0 0 16px color-mix(in oklch, var(--game-yellow) 85%, transparent), 0 0 42px color-mix(in oklch, var(--game-yellow) 40%, transparent); }
+}
+.track-lane-winner {
+  background: color-mix(in oklch, var(--game-yellow) 8%, var(--card));
+  border-color: color-mix(in oklch, var(--game-yellow) 60%, var(--card));
+  animation: winner-glow 2.4s ease-in-out infinite;
+}
+.track-lane-winner::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 16px;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--winner-angle),
+    transparent 0deg,
+    transparent 200deg,
+    color-mix(in oklch, var(--game-yellow) 85%, white) 255deg,
+    #fff7d6 290deg,
+    var(--game-yellow) 320deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: winner-shine 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 6;
+}
 .track-finish { background: repeating-conic-gradient(var(--game-ink) 0% 25%, var(--card) 0% 50%) 50% / 12px 12px; }
 .racer-piece { filter: drop-shadow(0 3px 0 color-mix(in oklch, var(--game-ink) 25%, transparent)); }
 .race-text { font-family: var(--font-body); font-weight: 700; }
