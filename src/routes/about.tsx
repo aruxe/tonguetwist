@@ -11,17 +11,17 @@ export const Route = createFileRoute("/about")({
   loader: () => requireSiteUnlocked(),
   head: () => ({
     meta: [
-      { title: "About — SpeakRacer" },
+      { title: "About — SpeakRacer, the world's first tongue twister competition game" },
       {
         name: "description",
         content:
-          "Meet SpeakRacer: tongue-twister competition powered by your voice. Race friends and online players while practicing English pronunciation, articulation and vocabulary.",
+          "SpeakRacer is the world's first tongue twister competition game: race friends and online players by speaking aloud, while practicing English pronunciation, articulation and vocabulary.",
       },
-      { property: "og:title", content: "About — SpeakRacer" },
+      { property: "og:title", content: "SpeakRacer — the world's first tongue twister competition game" },
       {
         property: "og:description",
         content:
-          "Meet SpeakRacer: tongue-twister competition powered by your voice. Race friends and online players while practicing English pronunciation, articulation and vocabulary.",
+          "SpeakRacer is the world's first tongue twister competition game: race friends and online players by speaking aloud, while practicing English pronunciation, articulation and vocabulary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
