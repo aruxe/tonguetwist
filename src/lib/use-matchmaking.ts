@@ -102,7 +102,7 @@ export function useMatchmaking() {
     setMatch(m);
     setSearching(false);
     leaveLobby();
-    joinRoom(m);
+    if (!m.players.some((p) => p.botWpm !== undefined)) joinRoom(m);
   }, [myId, leaveLobby, joinRoom]);
 
   const hostMatch = useCallback(async (ch: RealtimeChannel, chosen: MatchPlayer[]) => {
@@ -116,7 +116,7 @@ export function useMatchmaking() {
       // A real visitor arriving even while the text loads replaces every bot.
       const real = waitingRef.current.slice(0, MAX_PLAYERS);
       if (real[0]?.id !== myId) return;
-      const players = real.length >= MIN_PLAYERS
+      const players: MatchPlayer[] = real.length >= MIN_PLAYERS
         ? real.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` }))
         : simulated && real.length === 1 ? chosen : [];
       if (players.length < MIN_PLAYERS) return;
