@@ -11,17 +11,17 @@ export const Route = createFileRoute("/about")({
   loader: () => requireSiteUnlocked(),
   head: () => ({
     meta: [
-      { title: "About — SpeakRacer" },
+      { title: "About — SpeakRacer, the world's first tongue twister competition game" },
       {
         name: "description",
         content:
-          "Meet SpeakRacer: tongue-twister competition powered by your voice. Race friends and online players while practicing English pronunciation, articulation and vocabulary.",
+          "SpeakRacer is the world's first tongue twister competition game: race friends and online players by speaking aloud, while practicing English pronunciation, articulation and vocabulary.",
       },
-      { property: "og:title", content: "About — SpeakRacer" },
+      { property: "og:title", content: "SpeakRacer — the world's first tongue twister competition game" },
       {
         property: "og:description",
         content:
-          "Meet SpeakRacer: tongue-twister competition powered by your voice. Race friends and online players while practicing English pronunciation, articulation and vocabulary.",
+          "SpeakRacer is the world's first tongue twister competition game: race friends and online players by speaking aloud, while practicing English pronunciation, articulation and vocabulary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -92,10 +92,16 @@ function About() {
           </Button>
         </header>
 
-        <section className="pb-6 pt-2">
-          <p className="race-label mb-3 text-primary"><Trophy className="h-5 w-5" /> Tongue twisters meet competition</p>
-          <h2 className="font-display text-3xl font-bold text-game-ink sm:text-4xl">A race powered by your voice.</h2>
-          <p className="mt-4 text-base leading-relaxed sm:text-lg">
+        <section className="pb-8 pt-2">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-[0_5px_0_0_rgba(0,0,0,0.18)] sm:text-sm">
+            <Trophy className="h-4 w-4" />
+            Tongue twisters meet competition
+          </p>
+          <h2 className="font-display text-4xl font-bold leading-[1.05] text-game-ink sm:text-5xl">
+            The <span className="text-primary">world’s first</span> tongue
+            twister competition game.
+          </h2>
+          <p className="mt-5 text-base leading-relaxed sm:text-lg">
             Think TypeRacer, but swap the keyboard for your voice. SpeakRacer turns
             tongue twisters into a friendly race: say the words, move your tongue
             down the track and beat your rivals to the finish.
