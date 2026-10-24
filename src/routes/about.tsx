@@ -35,7 +35,7 @@ export const Route = createFileRoute("/about")({
 const STEPS = [
   {
     title: "Pick your race",
-    body: "Press Find a race to join other visitors who are online right now, Invite friends to open a private room, or Race with bots to go straight away.",
+    body: "Press Find a race to join other visitors, or Invite friends to open a private room. When nobody else is waiting, simulated bots join the public lobby gradually.",
   },
   {
     title: "A twister appears",
@@ -55,17 +55,12 @@ const MODES = [
   {
     icon: Users,
     name: "Find a race",
-    body: `You wait in one shared lobby with everyone else who is looking for a race. As soon as ${MIN_PLAYERS} people are waiting, a race starts for up to ${MAX_PLAYERS} of them.`,
+    body: `Real players take priority in the shared lobby. If you're alone, bots arrive at random intervals for a race with ${MIN_PLAYERS}–${MAX_PLAYERS} total racers. Bots have random speeds of 20–65 WPM and keep racing after you finish. A real player joining before the match is formed replaces the bots.`,
   },
   {
     icon: Link2,
     name: "Invite friends",
     body: "Opens a private room and copies a link. Send it round, and whoever opened the room presses Start race when the group is ready.",
-  },
-  {
-    icon: Sparkles,
-    name: "Race with bots",
-    body: "Two to four bots at random speeds between 20 and 65 words per minute. They keep going after you finish, so the race always plays out.",
   },
 ];
 
@@ -158,7 +153,7 @@ function About() {
 
         <section className="flex flex-col gap-4">
           <h2 className="race-label px-1 text-primary">
-            <Users className="h-5 w-5" /> Three ways to race
+            <Users className="h-5 w-5" /> Two ways to race
           </h2>
           {MODES.map((m) => (
             <div key={m.name} className="game-panel bg-card p-5">

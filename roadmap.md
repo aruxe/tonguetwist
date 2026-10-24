@@ -5,3 +5,8 @@
 
 # Legal
 - [x] Add a site footer with Terms of Service and Privacy Policy pages.
+
+# Matchmaking
+- [x] Integrate staggered bot fallback into Find a race, prioritizing real players.
+- [x] Remove the separate bots button and align race descriptions.
+- [x] Review source and build diagnostics without app testing.

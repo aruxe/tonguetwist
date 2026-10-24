@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
     ],
     bullets: [
       "There is no account to make and no name to choose — you race as a guest.",
-      "You can race other visitors who are online right now, friends you send a link to, or simulated bots.",
+      "Public races prioritize other visitors. If you're waiting alone, simulated bots join gradually. You can also invite friends to a private room.",
       "A race holds between two and six racers.",
     ],
   },
@@ -56,7 +56,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Racing bots",
     body: [
-      "The bots are a practice mode, not real people. Their names and speeds are invented, and they keep racing after you finish so the race always plays out. Winning or losing against them says nothing about you — and no one else sees a bot race.",
+      "Bots are simulated opponents, not real people. They join public matchmaking when nobody else is waiting, and are replaced if a real visitor joins before the match is formed. Their names and speeds are invented, and they keep racing after you finish. Private friend rooms never add bots.",
     ],
   },
   {
@@ -99,7 +99,7 @@ function Terms() {
     <LegalPage
       eyebrow="Legal"
       title="Terms of Service"
-      updated="23 October 2026"
+      updated="24 October 2026"
       intro="These are the rules for playing SpeakRacer. They're written in plain language on purpose, and the short version is: bring your own voice, don't spoil the race for anyone else, and expect the game to be rough around the edges."
       sections={SECTIONS}
     />

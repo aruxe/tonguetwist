@@ -7,7 +7,7 @@ export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
 export const MATCH_COUNTDOWN_MS = 5000;
 
-export interface MatchPlayer { id: string; name: string }
+export interface MatchPlayer { id: string; name: string; botWpm?: number }
 export interface Match {
   roomId: string;
   text: string;
@@ -37,6 +37,16 @@ export function useMatchmaking() {
   const [searching, setSearching] = useState(false);
   const [waitingCount, setWaitingCount] = useState(0);
   const [match, setMatch] = useState<Match | null>(null);
+  const [waitingPlayers, setWaitingPlayers] = useState<MatchPlayer[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const generationRef = useRef(0);
+  const botTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const botsRef = useRef<MatchPlayer[]>([]);
+  const stopBotArrivals = useCallback(() => {
+    if (botTimerRef.current !== null) clearTimeout(botTimerRef.current);
+    botTimerRef.current = null;
+    botsRef.current = [];
+  }, []);
   const [progress, setProgress] = useState<Record<string, PlayerProgress>>({});
 
   const lobbyRef = useRef<RealtimeChannel | null>(null);
@@ -49,12 +59,16 @@ export function useMatchmaking() {
   const waitingRef = useRef<{ id: string }[]>([]);
 
   const leaveLobby = useCallback(() => {
+    generationRef.current += 1;
+    stopBotArrivals();
+    waitingRef.current = [];
+    setWaitingPlayers([]);
     if (lobbyRef.current) {
       void supabase.removeChannel(lobbyRef.current);
       lobbyRef.current = null;
     }
     setWaitingCount(0);
-  }, []);
+  }, [stopBotArrivals]);
 
   const leaveRoom = useCallback(() => {
     if (roomRef.current) {
@@ -88,30 +102,82 @@ export function useMatchmaking() {
     setMatch(m);
     setSearching(false);
     leaveLobby();
-    joinRoom(m);
+    if (!m.players.some((p) => p.botWpm !== undefined)) joinRoom(m);
   }, [myId, leaveLobby, joinRoom]);
 
-  const hostMatch = useCallback(async (ch: RealtimeChannel, chosen: { id: string }[]) => {
-    if (hostingRef.current) return;
+  const hostMatch = useCallback(async (ch: RealtimeChannel, chosen: MatchPlayer[]) => {
+    if (hostingRef.current || lobbyRef.current !== ch) return;
     hostingRef.current = true;
+    const generation = generationRef.current;
+    const simulated = chosen.some((p) => p.botWpm !== undefined);
     try {
       const twister = await getRandomTongueTwister({ data: {} });
+      if (generation !== generationRef.current || lobbyRef.current !== ch) return;
+      // A real visitor arriving even while the text loads replaces every bot.
+      const real = waitingRef.current.slice(0, MAX_PLAYERS);
+      if (real[0]?.id !== myId) return;
+      const players: MatchPlayer[] = real.length >= MIN_PLAYERS
+        ? real.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` }))
+        : simulated && real.length === 1 ? chosen : [];
+      if (players.length < MIN_PLAYERS) return;
       const m: Match = {
         roomId: `${myId}-${Date.now()}`,
         text: twister.text,
         author: twister.author,
         startAt: Date.now() + MATCH_COUNTDOWN_MS,
-        players: chosen.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })),
+        players,
       };
-      await ch.send({ type: "broadcast", event: "match", payload: m });
-      acceptMatch(m);
+      if (!players.some((p) => p.botWpm !== undefined)) {
+        await ch.send({ type: "broadcast", event: "match", payload: m });
+      }
+      if (generation === generationRef.current && lobbyRef.current === ch) acceptMatch(m);
+    } catch {
+      if (generation === generationRef.current) {
+        setError("Could not find a race. Please try again.");
+        setSearching(false);
+        leaveLobby();
+      }
     } finally {
-      window.setTimeout(() => { hostingRef.current = false; }, 3000);
+      if (generation === generationRef.current) hostingRef.current = false;
     }
-  }, [myId, acceptMatch]);
+  }, [myId, acceptMatch, leaveLobby]);
+
+  const scheduleBots = useCallback((ch: RealtimeChannel) => {
+    if (botTimerRef.current !== null) return;
+    const generation = generationRef.current;
+    const target = MIN_PLAYERS + Math.floor(Math.random() * (MAX_PLAYERS - MIN_PLAYERS + 1));
+    const names = ["Chatterbox", "Motormouth", "Babbler", "Rapid Randy", "Gabby"];
+    const arrive = () => {
+      if (generation !== generationRef.current || lobbyRef.current !== ch) return;
+      if (waitingRef.current.length !== 1 || waitingRef.current[0]?.id !== myId) {
+        stopBotArrivals();
+        return;
+      }
+      const i = botsRef.current.length;
+      botsRef.current = [...botsRef.current, {
+        id: `bot-${myId}-${i}`,
+        name: `${names.splice(Math.floor(Math.random() * names.length), 1)[0]} (bot)`,
+        botWpm: 20 + Math.floor(Math.random() * 46),
+      }];
+      const players = [{ id: myId, name: "You" }, ...botsRef.current];
+      setWaitingPlayers(players);
+      setWaitingCount(players.length);
+      if (players.length < target) {
+        botTimerRef.current = setTimeout(arrive, 800 + Math.random() * 1800);
+      } else {
+        // Leave a final opportunity for people to join before committing to bots.
+        botTimerRef.current = setTimeout(() => {
+          if (generation === generationRef.current && lobbyRef.current === ch) void hostMatch(ch, players);
+        }, 2000);
+      }
+    };
+    // Wait for presence to synchronize and give real racers first priority.
+    botTimerRef.current = setTimeout(arrive, 4000 + Math.random() * 2000);
+  }, [myId, hostMatch, stopBotArrivals]);
 
   /** Private rooms (invite code) wait for the host to press start; public lobby auto-starts. */
   const findRace = useCallback((code: string | null = null) => {
+    setError(null);
     setRoomCode(code);
     setIsHost(false);
     leaveRoom();
@@ -127,40 +193,54 @@ export function useMatchmaking() {
       config: { presence: { key: myId }, broadcast: { self: true } },
     });
 
-    ch.on("broadcast", { event: "match" }, ({ payload }) => acceptMatch(payload as Match));
+    ch.on("broadcast", { event: "match" }, ({ payload }) => {
+      if (lobbyRef.current === ch) acceptMatch(payload as Match);
+    });
 
     ch.on("presence", { event: "sync" }, () => {
+      if (lobbyRef.current !== ch) return;
       const state = ch.presenceState<LobbyMeta>();
       const waiting = Object.entries(state)
         .map(([id, metas]) => ({ id, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting }))
         .filter((p) => p.waiting)
         .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
-      setWaitingCount(waiting.length);
       waitingRef.current = waiting;
+      if (code || waiting.length !== 1 || waiting[0]?.id !== myId) stopBotArrivals();
+      const visible = [
+        ...waiting.map((p, i) => ({ id: p.id, name: p.id === myId ? "You" : `Guest ${i + 1}` })),
+        ...botsRef.current,
+      ];
+      setWaitingPlayers(visible);
+      setWaitingCount(visible.length);
       const host = waiting[0]?.id === myId;
       setIsHost(host);
-      if (code || waiting.length < MIN_PLAYERS || !host) return;
-      void hostMatch(ch, waiting.slice(0, MAX_PLAYERS));
+      if (code || !host) return;
+      if (waiting.length < MIN_PLAYERS) { scheduleBots(ch); return; }
+      void hostMatch(ch, waiting.slice(0, MAX_PLAYERS).map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })));
     });
 
+    lobbyRef.current = ch;
     ch.subscribe((status) => {
+      if (lobbyRef.current !== ch) return;
       if (status === "SUBSCRIBED") {
         void ch.track({ joinedAt: joinedAtRef.current, waiting: true } satisfies LobbyMeta);
       }
     });
-    lobbyRef.current = ch;
-  }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom]);
+  }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom, scheduleBots, stopBotArrivals]);
 
   const startPrivate = useCallback(() => {
     const ch = lobbyRef.current;
-    if (!ch || waitingRef.current.length < MIN_PLAYERS) return;
-    void hostMatch(ch, waitingRef.current.slice(0, MAX_PLAYERS));
-  }, [hostMatch]);
+    if (!ch || waitingRef.current[0]?.id !== myId || waitingRef.current.length < MIN_PLAYERS) return;
+    void hostMatch(ch, waitingRef.current.slice(0, MAX_PLAYERS).map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })));
+  }, [hostMatch, myId]);
 
   const cancel = useCallback(() => {
     leaveLobby();
+    leaveRoom();
+    matchRef.current = null;
+    setMatch(null);
     setSearching(false);
-  }, [leaveLobby]);
+  }, [leaveLobby, leaveRoom]);
 
   const sendProgress = useCallback((p: PlayerProgress) => {
     setProgress((prev) => ({ ...prev, [myId]: p }));
@@ -169,5 +249,5 @@ export function useMatchmaking() {
 
   useEffect(() => () => { leaveLobby(); leaveRoom(); }, [leaveLobby, leaveRoom]);
 
-  return { myId, searching, waitingCount, match, progress, findRace, cancel, sendProgress, roomCode, isHost, startPrivate };
+  return { myId, searching, waitingCount, waitingPlayers, error, match, progress, findRace, cancel, sendProgress, roomCode, isHost, startPrivate };
 }
