@@ -53,7 +53,6 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "During a race",
     body: [
-      "If you're alone in public matchmaking, simulated bots may join. Their arrivals and race progress are generated in your browser; they are not real visitors and receive no audio or transcript.",
       "The other racers in your race can see:",
       "That progress travels through a live relay between the browsers in your race and is not written to a table — when the race ends or you leave, it is gone. The relay only ever sees these small numbers and the guest label.",
     ],

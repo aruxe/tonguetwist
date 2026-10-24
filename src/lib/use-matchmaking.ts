@@ -146,7 +146,6 @@ export function useMatchmaking() {
     if (botTimerRef.current !== null) return;
     const generation = generationRef.current;
     const target = MIN_PLAYERS + Math.floor(Math.random() * (MAX_PLAYERS - MIN_PLAYERS + 1));
-    const names = ["Chatterbox", "Motormouth", "Babbler", "Rapid Randy", "Gabby"];
     const arrive = () => {
       if (generation !== generationRef.current || lobbyRef.current !== ch) return;
       if (waitingRef.current.length !== 1 || waitingRef.current[0]?.id !== myId) {
@@ -156,7 +155,7 @@ export function useMatchmaking() {
       const i = botsRef.current.length;
       botsRef.current = [...botsRef.current, {
         id: `bot-${myId}-${i}`,
-        name: `${names.splice(Math.floor(Math.random() * names.length), 1)[0]} (bot)`,
+        name: `Guest ${i + 2}`,
         botWpm: 20 + Math.floor(Math.random() * 46),
       }];
       const players = [{ id: myId, name: "You" }, ...botsRef.current];

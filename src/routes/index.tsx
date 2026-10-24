@@ -50,13 +50,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Speak tongue twisters in live races with friends and online players, with automatic bot opponents when nobody else is waiting.",
+          "Speak tongue twisters in live races with friends and online players. Say the words, fill the track, beat everyone to the finish.",
       },
       { property: "og:title", content: "SpeakRacer — Tongue twister races" },
       {
         property: "og:description",
         content:
-          "Speak tongue twisters in live races with friends and online players, with automatic bot opponents when nobody else is waiting.",
+          "Speak tongue twisters in live races with friends and online players. Say the words, fill the track, beat everyone to the finish.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

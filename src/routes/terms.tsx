@@ -8,13 +8,13 @@ export const Route = createFileRoute("/terms")({
       {
         name: "description",
         content:
-          "The rules for playing SpeakRacer: the shared password, using your own voice, bot races, reporting tongue twisters, and what the game doesn't guarantee.",
+          "The rules for playing SpeakRacer: the shared password, using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
       },
       { property: "og:title", content: "Terms of Service — SpeakRacer" },
       {
         property: "og:description",
         content:
-          "The rules for playing SpeakRacer: the shared password, using your own voice, bot races, reporting tongue twisters, and what the game doesn't guarantee.",
+          "The rules for playing SpeakRacer: the shared password, using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
     ],
     bullets: [
       "There is no account to make and no name to choose — you race as a guest.",
-      "Public races prioritize other visitors. If you're waiting alone, simulated bots join gradually. You can also invite friends to a private room.",
+      "Public races match you with other visitors. You can also invite friends to a private room.",
       "A race holds between two and six racers.",
     ],
   },
@@ -51,12 +51,6 @@ const SECTIONS: LegalSection[] = [
       "Don't play back recordings, other people's voices, or anything you don't have the right to use.",
       "Nothing unlawful, threatening, hateful or harassing — the microphone is a race lane, not a soapbox.",
       "You're responsible for whatever the microphone picks up, including background noise and other people talking nearby.",
-    ],
-  },
-  {
-    heading: "Racing bots",
-    body: [
-      "Bots are simulated opponents, not real people. They join public matchmaking when nobody else is waiting, and are replaced if a real visitor joins before the match is formed. Their names and speeds are invented, and they keep racing after you finish. Private friend rooms never add bots.",
     ],
   },
   {

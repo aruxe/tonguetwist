@@ -34,7 +34,7 @@ export const Route = createFileRoute("/about")({
 const STEPS = [
   {
     title: "Pick your race",
-    body: `Find a race pairs you with other online visitors for a race of ${MIN_PLAYERS}–${MAX_PLAYERS} players. Real people come first; when nobody else is waiting, bots join gradually so you can still practice.`,
+    body: `Find a race puts you in a race of ${MIN_PLAYERS}–${MAX_PLAYERS} racers. You can also invite friends to your own room.`,
   },
   {
     title: "Same words. Same challenge.",
@@ -140,7 +140,7 @@ function About() {
         <section className="border-t border-border py-6">
           <h2 className="race-label mb-3 text-game-ink"><Globe2 className="h-5 w-5 text-primary" /> A little competition, wherever you are</h2>
           <p className="text-base leading-relaxed">Meet other players online, from wherever they’re joining, or bring your own rivals. With Invite friends, you can share a private room link and compete with friends, classmates or colleagues. The room’s host starts the race when at least two people are ready.</p>
-          <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"><Link2 className="mt-0.5 h-4 w-4 shrink-0" /> Private rooms are just for your group — no bots invited.</p>
+          <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"><Link2 className="mt-0.5 h-4 w-4 shrink-0" /> Private rooms are just for your group.</p>
         </section>
 
         <section className="border-t border-border py-6">
