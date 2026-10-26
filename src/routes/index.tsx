@@ -430,10 +430,10 @@ function Index() {
                 <Button
                   variant="gameOutline"
                   onClick={() => setConfirmReport(true)}
-                  disabled={racing || connecting || reportedText === quote.text}
+                  disabled={racing || connecting || !showTwister || reportedText === quote.text}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-                    (racing || connecting || reportedText === quote.text) && "opacity-50",
+                    (racing || connecting || !showTwister || reportedText === quote.text) && "opacity-50",
                   )}
                 >
                   <Flag className="h-4 w-4" />
