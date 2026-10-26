@@ -54,7 +54,7 @@ export function RaceTrack({
                 <div className="w-20 shrink-0 text-sm sm:w-32">
                   <div className="truncate">
                     <span className={cn("font-semibold", l.you ? "text-primary" : LANE_COLORS[i % LANE_COLORS.length])}>
-                      {l.name}{l.you && " (you)"}
+                      {l.you ? "You" : l.name}
                     </span>
                   </div>
                   <span className="text-xs font-bold text-muted-foreground">{l.wpm} WPM</span>
