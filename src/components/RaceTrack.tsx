@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Flag } from "lucide-react";
 import racerTongue from "@/assets/racer-tongue.png";
 import twistedTongue from "@/assets/twisted-tongue.png.asset.json";
@@ -15,7 +16,15 @@ export interface Lane {
 
 const LANE_COLORS = ["text-bot-1", "text-bot-2", "text-bot-3"];
 
-export function RaceTrack({ lanes, waiting }: { lanes: Lane[]; waiting?: string }) {
+export function RaceTrack({
+  lanes,
+  waiting,
+  children,
+}: {
+  lanes: Lane[];
+  waiting?: string;
+  children?: ReactNode;
+}) {
   const finishes = lanes.map((l) => l.finishMs).filter((m): m is number => m !== null);
   const firstCross = finishes.length ? Math.min(...finishes) : null;
   const me = lanes.find((l) => l.you);
@@ -73,6 +82,7 @@ export function RaceTrack({ lanes, waiting }: { lanes: Lane[]; waiting?: string 
           })}
         </div>
       )}
+      {children}
     </section>
   );
 }
