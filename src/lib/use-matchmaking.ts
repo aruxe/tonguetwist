@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getRandomTongueTwister } from "./twisters.functions";
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 6;
+export const MAX_PLAYERS = 5;
 export const MATCH_COUNTDOWN_MS = 5000;
 
 export interface MatchPlayer { id: string; name: string; botWpm?: number }
@@ -26,7 +26,7 @@ type LobbyMeta = { joinedAt: number; waiting: boolean };
 /**
  * Auto-matchmaking over realtime presence: every waiting visitor sits in one
  * shared lobby. The longest-waiting player acts as host — once 2+ are waiting
- * it picks up to 6 of them, chooses a twister and broadcasts the match.
+ * it picks up to MAX_PLAYERS of them, chooses a twister and broadcasts the match.
  */
 export function useMatchmaking() {
   const myId = useRef(
