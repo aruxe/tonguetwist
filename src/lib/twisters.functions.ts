@@ -7,7 +7,7 @@ export interface TwisterText {
 }
 
 /** Only twisters at least this many characters long are ever picked. */
-const MIN_CHARS = 69;
+const MIN_CHARS = 50;
 
 /** Picks a random tongue twister from the tongue_twisters table. */
 export const getRandomTongueTwister = createServerFn({ method: "POST" })
