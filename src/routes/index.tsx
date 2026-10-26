@@ -1,3 +1,4 @@
+import { botState } from "@/lib/bot-pace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
@@ -150,11 +151,11 @@ function Index() {
       const pr = mm.progress[p.id];
       if (!searching && p.botWpm !== undefined && mm.match) {
         const elapsed = Math.max(0, now - mm.match.startAt);
-        const done = Math.min(total, Math.floor((elapsed / 60000) * p.botWpm));
+        const b = botState(p.id, p.botWpm, total, elapsed);
         return {
-          id: p.id, name: p.name, pct: (done / total) * 100,
-          wpm: p.botWpm, you: false,
-          finishMs: done >= total ? (total / p.botWpm) * 60000 : null,
+          id: p.id, name: p.name, pct: (b.done / total) * 100,
+          wpm: b.wpm, you: false,
+          finishMs: b.finishMs,
         };
       }
       return {
