@@ -37,13 +37,13 @@ function schedule(id: string, baseWpm: number, total: number): number[] {
 export function botState(id: string, baseWpm: number, total: number, elapsed: number) {
   const s = schedule(id, baseWpm, total);
   let done = 0;
-  while (done < total && s[done] <= elapsed) done++;
+  while (done < total && (s[done] ?? Infinity) <= elapsed) done++;
   // Live WPM over the last ~5 seconds of words.
   const windowStart = Math.max(0, elapsed - 5000);
   let recent = 0;
-  for (let i = 0; i < done; i++) if (s[i] > windowStart) recent++;
+  for (let i = 0; i < done; i++) if ((s[i] ?? 0) > windowStart) recent++;
   const span = Math.min(elapsed, 5000);
-  const finishMs = done >= total ? s[total - 1] : null;
+  const finishMs = done >= total ? (s[total - 1] ?? 0) : null;
   const wpm = finishMs !== null
     ? Math.round((total / finishMs) * 60000)
     : span > 1000 ? Math.round((recent / span) * 60000) : 0;
