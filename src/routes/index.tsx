@@ -408,11 +408,10 @@ function Index() {
               Text
             </div>
             <div className="mt-1 truncate text-sm font-semibold">
-              {showTwister ? quote.author : "—"}
+              {quote.author}
             </div>
             <div className="text-xs text-muted-foreground">
-              {showTwister ? `${race.words.length} words · ` : ""}
-              a new random text every race
+              {race.words.length} words · a new random text every race
             </div>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
