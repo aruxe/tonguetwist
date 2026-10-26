@@ -235,8 +235,8 @@ function Index() {
               : "Press “Find a race” to join other online racers."
           }
         >
-          <div className="border-t-2 border-border mt-5 pt-5">
-            {showTwister ? (
+          {showTwister && (
+            <div className="border-t-2 border-border mt-5 pt-5">
               <p className="race-text text-lg leading-relaxed sm:text-xl">
                 {race.words.map((w, i) => (
                   <span key={i}>
@@ -255,17 +255,8 @@ function Index() {
                   </span>
                 ))}
               </p>
-            ) : (
-              <p className="py-3 text-center font-semibold text-muted-foreground">
-                Your tongue twister appears when the race is ready
-                <span className="race-dots" aria-hidden="true">
-                  <span className="race-dot">.</span>
-                  <span className="race-dot">.</span>
-                  <span className="race-dot">.</span>
-                </span>
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </RaceTrack>
 
 
