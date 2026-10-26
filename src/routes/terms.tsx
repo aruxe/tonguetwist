@@ -33,7 +33,7 @@ const SECTIONS: LegalSection[] = [
     bullets: [
       "There is no account to make and no name to choose — you race as a guest.",
       "Public races match you with other visitors. You can also invite friends to a private room.",
-      "A race holds between two and six racers.",
+      "A race holds between two and five racers.",
     ],
   },
   {
