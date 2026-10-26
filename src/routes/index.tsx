@@ -319,8 +319,14 @@ function Index() {
               <div className="inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-primary-foreground">
                 <Users className="h-5 w-5 animate-pulse" />
                 <span className="text-base font-semibold">
-                  {mm.roomCode ? "Private room" : "Waiting for players"}… {Math.max(1, mm.waitingCount)}/{MIN_PLAYERS}+ (max {MAX_PLAYERS})
+                  {mm.roomCode ? "Private room" : "Waiting for players"}
+                  <span className="race-dots" aria-hidden="true">
+                    <span className="race-dot">.</span>
+                    <span className="race-dot">.</span>
+                    <span className="race-dot">.</span>
+                  </span>
                 </span>
+
               </div>
               {mm.roomCode && (
                 <Button variant="gameOutline" onClick={copyInvite} className="h-14 gap-2 px-6">
