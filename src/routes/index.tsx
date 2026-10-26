@@ -130,6 +130,15 @@ function Index() {
   const finished = race.phase === "finished";
   const searching = mm.searching;
 
+  // Only ever show a tongue twister that belongs to the race in hand — never
+  // the previous one while waiting for players or loading a new race.
+  const showTwister =
+    !searching &&
+    mm.match !== null &&
+    (race.phase === "connecting" ||
+      race.phase === "racing" ||
+      race.phase === "finished");
+
   // Share my progress with the other racers.
   useEffect(() => {
     if (!mm.match) return;
@@ -227,24 +236,35 @@ function Index() {
           }
         >
           <div className="border-t-2 border-border mt-5 pt-5">
-            <p className="race-text text-lg leading-relaxed sm:text-xl">
-              {race.words.map((w, i) => (
-                <span key={i}>
-                  <span
-                    className={cn(
-                      "transition-colors duration-150",
-                      w.status === "correct" && "text-correct",
-                      w.status === "pending" && "text-foreground",
-                      w.status === "current" &&
-                        "rounded bg-accent text-foreground",
-                    )}
-                  >
-                    {w.word}
+            {showTwister ? (
+              <p className="race-text text-lg leading-relaxed sm:text-xl">
+                {race.words.map((w, i) => (
+                  <span key={i}>
+                    <span
+                      className={cn(
+                        "transition-colors duration-150",
+                        w.status === "correct" && "text-correct",
+                        w.status === "pending" && "text-foreground",
+                        w.status === "current" &&
+                          "rounded bg-accent text-foreground",
+                      )}
+                    >
+                      {w.word}
+                    </span>
+                    {w.sep}
                   </span>
-                  {w.sep}
+                ))}
+              </p>
+            ) : (
+              <p className="py-3 text-center font-semibold text-muted-foreground">
+                Your tongue twister appears when the race is ready
+                <span className="race-dots" aria-hidden="true">
+                  <span className="race-dot">.</span>
+                  <span className="race-dot">.</span>
+                  <span className="race-dot">.</span>
                 </span>
-              ))}
-            </p>
+              </p>
+            )}
           </div>
         </RaceTrack>
 
@@ -397,10 +417,11 @@ function Index() {
               Text
             </div>
             <div className="mt-1 truncate text-sm font-semibold">
-              {quote.author}
+              {showTwister ? quote.author : "—"}
             </div>
             <div className="text-xs text-muted-foreground">
-              {race.words.length} words · a new random text every race
+              {showTwister ? `${race.words.length} words · ` : ""}
+              a new random text every race
             </div>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -409,10 +430,10 @@ function Index() {
                 <Button
                   variant="gameOutline"
                   onClick={() => setConfirmReport(true)}
-                  disabled={racing || connecting || reportedText === quote.text}
+                  disabled={racing || connecting || !showTwister || reportedText === quote.text}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-2 h-10 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent",
-                    (racing || connecting || reportedText === quote.text) && "opacity-50",
+                    (racing || connecting || !showTwister || reportedText === quote.text) && "opacity-50",
                   )}
                 >
                   <Flag className="h-4 w-4" />
