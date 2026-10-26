@@ -224,30 +224,30 @@ function Index() {
               ? `Waiting for at least ${MIN_PLAYERS} racers (up to ${MAX_PLAYERS})…`
               : "Press “Find a race” to join other online racers."
           }
-        />
-
-        {/* The text to speak */}
-        <section className="game-panel bg-card p-5 sm:p-8">
-          <div className="race-label mb-5 text-primary"><Mic className="h-5 w-5" /> Speak to the finish</div>
-          <p className="race-text text-xl leading-relaxed sm:text-2xl">
-            {race.words.map((w, i) => (
-              <span key={i}>
-                <span
-                  className={cn(
-                    "transition-colors duration-150",
-                    w.status === "correct" && "text-correct",
-                    w.status === "pending" && "text-foreground",
-                    w.status === "current" &&
-                      "rounded bg-accent text-foreground",
-                  )}
-                >
-                  {w.word}
+        >
+          <div className="border-t-2 border-border mt-5 pt-5">
+            <div className="race-label mb-4 text-primary"><Mic className="h-5 w-5" /> Speak to the finish</div>
+            <p className="race-text text-lg leading-relaxed sm:text-xl">
+              {race.words.map((w, i) => (
+                <span key={i}>
+                  <span
+                    className={cn(
+                      "transition-colors duration-150",
+                      w.status === "correct" && "text-correct",
+                      w.status === "pending" && "text-foreground",
+                      w.status === "current" &&
+                        "rounded bg-accent text-foreground",
+                    )}
+                  >
+                    {w.word}
+                  </span>
+                  {w.sep}
                 </span>
-                {w.sep}
-              </span>
-            ))}
-          </p>
-        </section>
+              ))}
+            </p>
+          </div>
+        </RaceTrack>
+
 
 
         {/* Utterance */}

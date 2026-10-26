@@ -186,7 +186,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
   .brand-wordmark { font-size: 36px; }
   .arena-banner { height: 300px; }
   .unlock-arena > img { object-position: center; }
-  .race-text { font-size: 20px; }
+  .race-text { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
