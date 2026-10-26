@@ -226,7 +226,6 @@ function Index() {
           }
         >
           <div className="border-t-2 border-border mt-5 pt-5">
-            <div className="race-label mb-4 text-primary"><Mic className="h-5 w-5" /> Speak to the finish</div>
             <p className="race-text text-lg leading-relaxed sm:text-xl">
               {race.words.map((w, i) => (
                 <span key={i}>
