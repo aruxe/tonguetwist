@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { assertUnlocked } from "./gate.server";
 
 export interface RemoteText {
   author: string;
@@ -28,7 +27,6 @@ type ApiData = {
 export const getRandomTypeRacerText = createServerFn({ method: "POST" })
   .inputValidator((input: { excludeText?: string | undefined } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<RemoteText> => {
-    await assertUnlocked();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: rows, error } = await supabaseAdmin.from("typeracer_texts").select("tid");

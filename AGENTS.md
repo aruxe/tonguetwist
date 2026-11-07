@@ -9,9 +9,9 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Treat quotes and tongue twisters as one shared race-content pool so shuffle and replay randomize across both sources; this keeps content selection consistent.
-- Keep the party-game presentation in global semantic tokens and game button variants; race and password logic remain independent of visual styling.
-- Site gate accepts either the encrypted session cookie or a signed token in the x-site-gate header (stored in localStorage, sent by function middleware); "/" uses ssr:false so its gate check runs client-side — embedded iframe previews often block cookies.
+- Keep the party-game presentation in global semantic tokens and game button variants; race logic remains independent of visual styling.
+- The site is public without shared-password checks; the legacy /unlock URL redirects to / and Deepgram only returns temporary tokens to keep the master key private.
 - Multiplayer uses Supabase Realtime only (lobby presence + per-room broadcast, no DB tables); the longest-waiting lobby player hosts and broadcasts the match — avoids server state on stateless workers.
 - Public matchmaking owns local simulated arrivals and bot progress in the same match shape as human races; cancel timers and invalidate pending work per search, prefer synchronized real presence before committing, and never add bots to invite rooms — keeps fallback consistent without server state.
-- Terms and Privacy are public routes (no gate loader) sharing src/components/LegalPage.tsx; every page renders src/components/SiteFooter.tsx, including the password screen, so legal info stays reachable before the password.
-- Blog listing and articles are public file routes sharing BlogLayout and static article content; this keeps footer-linked reading accessible without the race password or server state.
+- Terms and Privacy are public routes sharing src/components/LegalPage.tsx; every content page renders src/components/SiteFooter.tsx so legal info stays reachable.
+- Blog listing and articles are public file routes sharing BlogLayout and static article content; this keeps footer-linked reading accessible without server state.

@@ -71,13 +71,6 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "How the site remembers you",
-    body: [
-      "After you enter the password, the browser remembers the unlock for seven days so you don't have to type it again. That's a cookie plus a signed token in your browser's local storage.",
-      "The token is signed by the server and says only one thing: this browser has been unlocked. It holds no name, and clearing the site's data in your browser removes it.",
-    ],
-  },
-  {
     heading: "Invite links",
     body: [
       "An invite link contains a room code, which is a random string rather than a name or an address. Anyone you send it to can open that room, so send it to people you mean to race.",
@@ -114,7 +107,7 @@ const SECTIONS: LegalSection[] = [
     bullets: [
       "Stop racing at any time — the microphone goes off when the race does.",
       "Turn the microphone off for this site in your browser settings.",
-      "Clear this site's data to remove the unlock token and the random guest ID your browser made up.",
+      "Clear this site's data to remove the random guest ID your browser made up.",
       "Because no personal record of you is kept, there is nothing to download or delete on request.",
     ],
   },
@@ -131,7 +124,7 @@ function Privacy() {
     <LegalPage
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="24 October 2026"
+      updated="7 November 2026"
       intro="SpeakRacer listens to your voice, so you should know exactly what happens to it. The honest answer: it is heard, turned into words, and then forgotten. Nothing here is stored about you."
       sections={SECTIONS}
     />

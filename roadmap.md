@@ -14,3 +14,8 @@
 # Blog
 - [x] Add a footer-linked blog and first article based on the articulation outline.
 - [x] Review source and available build diagnostics only; no app tests.
+
+# Public access
+- [x] Remove password checks and screen; keep the old password URL as a redirect.
+- [x] Remove outdated password references from legal pages and keep the speech-service key private.
+- [x] Review source and available build diagnostics without app tests.

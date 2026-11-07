@@ -8,13 +8,13 @@ export const Route = createFileRoute("/terms")({
       {
         name: "description",
         content:
-          "The rules for playing SpeakRacer: the shared password, using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
+          "The rules for playing SpeakRacer: using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
       },
       { property: "og:title", content: "Terms of Service — SpeakRacer" },
       {
         property: "og:description",
         content:
-          "The rules for playing SpeakRacer: the shared password, using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
+          "The rules for playing SpeakRacer: using your own voice, reporting tongue twisters, and what the game doesn't guarantee.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,13 +34,6 @@ const SECTIONS: LegalSection[] = [
       "There is no account to make and no name to choose — you race as a guest.",
       "Public races match you with other visitors. You can also invite friends to a private room.",
       "A race holds between two and five racers.",
-    ],
-  },
-  {
-    heading: "The password",
-    body: [
-      "The game sits behind a password that the person who invited you shares with you. Please don't post it publicly or pass it on to people who weren't invited — it's the only thing keeping the lobby private.",
-      "The password can be changed or withdrawn at any time, and races can be closed without warning.",
     ],
   },
   {
@@ -83,7 +76,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "No support desk",
     body: [
-      "There's no help inbox behind SpeakRacer. If someone sent you the password, they're the person to ask. For a bad tongue twister, the Report button under it is the fastest route.",
+      "There's no help inbox behind SpeakRacer. For a bad tongue twister, the Report button under it is the fastest route.",
     ],
   },
 ];
@@ -93,7 +86,7 @@ function Terms() {
     <LegalPage
       eyebrow="Legal"
       title="Terms of Service"
-      updated="24 October 2026"
+      updated="7 November 2026"
       intro="These are the rules for playing SpeakRacer. They're written in plain language on purpose, and the short version is: bring your own voice, don't spoil the race for anyone else, and expect the game to be rough around the edges."
       sections={SECTIONS}
     />

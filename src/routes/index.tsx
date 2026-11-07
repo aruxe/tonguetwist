@@ -2,7 +2,6 @@ import { botState } from "@/lib/bot-pace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
-import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -30,15 +29,12 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/")({
-  // Client-side loader so the stored unlock token can be sent (iframe previews may block cookies).
+  // The live race experience stays client-rendered.
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { room?: string } => {
     const r = s["room"];
-    // Remember the invite across the password screen.
-    if (typeof r === "string" && typeof window !== "undefined") sessionStorage.setItem("speakracer-room", r);
     return typeof r === "string" && /^[a-z0-9]{4,12}$/.test(r) ? { room: r } : {};
   },
-  loader: () => requireSiteUnlocked(),
   errorComponent: ({ reset }) => (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
       <p>Something went wrong loading SpeakRacer.</p>

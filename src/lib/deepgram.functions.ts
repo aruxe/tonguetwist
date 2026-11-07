@@ -1,18 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { assertUnlocked } from "./gate.server";
 
 /**
  * Mints a short-lived Deepgram token so the browser can open a streaming
  * WebSocket directly against Deepgram without exposing the master API key.
  *
- * Fallback: /v1/auth/grant requires a key with admin/member permissions.
- * If the configured key can't mint tokens (403), we return the master key
- * itself so the MVP still works — fine for a private preview, but use an
- * admin-permission key before publishing publicly.
+ * The configured key must have token-minting permissions. Never expose the
+ * master API key, including when the provider refuses to mint a token.
  */
 export const getDeepgramToken = createServerFn({ method: "POST" }).handler(
   async () => {
-    await assertUnlocked();
     const apiKey = process.env["DEEPGRAM_API_KEY"];
     if (!apiKey) {
       throw new Error(
@@ -35,11 +31,9 @@ export const getDeepgramToken = createServerFn({ method: "POST" }).handler(
     }
 
     if (res.status === 403) {
-      // Key lacks token-minting permission — fall back to the key itself.
-      return { token: apiKey, temporary: false };
+      throw new Error("Speech recognition is unavailable: the Deepgram key needs permission to create temporary tokens.");
     }
 
-    const body = await res.text();
-    throw new Error(`Deepgram token request failed (${res.status}): ${body}`);
+    throw new Error("Speech recognition is temporarily unavailable. Please try again.");
   },
 );
