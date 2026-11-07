@@ -10,3 +10,7 @@
 - [x] Integrate staggered bot fallback into Find a race, prioritizing real players.
 - [x] Remove the separate bots button and align race descriptions.
 - [x] Review source and build diagnostics without app testing.
+
+# Blog
+- [ ] Add a footer-linked blog and first article based on the articulation outline.
+- [ ] Review source and available build diagnostics only; no app tests.

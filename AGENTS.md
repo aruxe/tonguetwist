@@ -14,3 +14,4 @@
 - Multiplayer uses Supabase Realtime only (lobby presence + per-room broadcast, no DB tables); the longest-waiting lobby player hosts and broadcasts the match — avoids server state on stateless workers.
 - Public matchmaking owns local simulated arrivals and bot progress in the same match shape as human races; cancel timers and invalidate pending work per search, prefer synchronized real presence before committing, and never add bots to invite rooms — keeps fallback consistent without server state.
 - Terms and Privacy are public routes (no gate loader) sharing src/components/LegalPage.tsx; every page renders src/components/SiteFooter.tsx, including the password screen, so legal info stays reachable before the password.
+- Blog listing and articles are public file routes sharing BlogLayout and static article content; this keeps footer-linked reading accessible without the race password or server state.
