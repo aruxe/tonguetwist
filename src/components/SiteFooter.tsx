@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
   { to: "/about", label: "About" },
@@ -9,8 +10,23 @@ const LINKS = [
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+  const [footerHeight, setFooterHeight] = useState(0);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+    const updateHeight = () => setFooterHeight(footer.getBoundingClientRect().height);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <footer className="mt-auto w-full border-t-4 border-card bg-game-yellow">
+    <>
+    <div aria-hidden="true" className="mt-auto w-full shrink-0" style={{ height: footerHeight }} />
+    <footer ref={footerRef} className="fixed inset-x-0 bottom-0 z-40 w-full border-t-4 border-card bg-game-yellow pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-7 sm:flex-row sm:justify-between sm:px-8">
         <div className="text-center sm:text-left">
           <div className="font-display text-xl font-bold text-game-ink">SpeakRacer</div>
@@ -32,5 +48,6 @@ export function SiteFooter() {
         <p className="text-xs font-bold text-game-ink/70">© {year} SpeakRacer</p>
       </div>
     </footer>
+    </>
   );
 }
