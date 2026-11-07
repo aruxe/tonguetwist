@@ -1,14 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Globe2, GraduationCap, Link2, MessageCircle, Mic, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
-import { requireSiteUnlocked } from "@/lib/gate.functions";
 import { MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/about")({
-  // Same client-side gate check as the race page, so the stored unlock token works in iframe previews.
-  ssr: false,
-  loader: () => requireSiteUnlocked(),
   head: () => ({
     meta: [
       { title: "About — SpeakRacer, the world's first tongue twister competition game" },

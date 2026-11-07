@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { assertUnlocked } from "./gate.server";
 
 export interface TwisterText {
   author: string;
@@ -13,7 +12,6 @@ const MIN_CHARS = 50;
 export const getRandomTongueTwister = createServerFn({ method: "POST" })
   .inputValidator((input: { excludeText?: string | undefined } | undefined) => input ?? {})
   .handler(async ({ data }): Promise<TwisterText> => {
-    await assertUnlocked();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: rows, error } = await supabaseAdmin
@@ -37,7 +35,6 @@ export const reportProblematicTwister = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data }) => {
-    await assertUnlocked();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
