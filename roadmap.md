@@ -12,5 +12,5 @@
 - [x] Review source and build diagnostics without app testing.
 
 # Blog
-- [ ] Add a footer-linked blog and first article based on the articulation outline.
-- [ ] Review source and available build diagnostics only; no app tests.
+- [x] Add a footer-linked blog and first article based on the articulation outline.
+- [x] Review source and available build diagnostics only; no app tests.
