@@ -18,4 +18,4 @@
 # Public access
 - [x] Remove password checks and screen; keep the old password URL as a redirect.
 - [x] Remove outdated password references from legal pages and keep the speech-service key private.
-- [ ] Review source and available build diagnostics without app tests.
+- [x] Review source and available build diagnostics without app tests.
