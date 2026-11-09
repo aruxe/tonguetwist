@@ -29,7 +29,7 @@ export function LegalPage({
       <div className="arena-banner">
         <img src={tongueBackdrop} alt="" width={1536} height={1024} />
       </div>
-      <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
         <header className="flex min-h-32 flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="brand-wordmark">
