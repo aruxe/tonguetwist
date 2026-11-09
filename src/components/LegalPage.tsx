@@ -25,7 +25,7 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div className="game-shell min-h-screen bg-background">
+    <div className="game-shell flex min-h-screen flex-col bg-background">
       <div className="arena-banner">
         <img src={tongueBackdrop} alt="" width={1536} height={1024} />
       </div>
