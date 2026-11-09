@@ -9,9 +9,8 @@ const LINKS = [
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
-
   return (
-    <footer className="mt-auto w-full border-t-4 border-card bg-game-yellow pb-[env(safe-area-inset-bottom)]">
+    <footer className="mt-auto w-full border-t-4 border-card bg-game-yellow">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-7 sm:flex-row sm:justify-between sm:px-8">
         <div className="text-center sm:text-left">
           <div className="font-display text-xl font-bold text-game-ink">SpeakRacer</div>
