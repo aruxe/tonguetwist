@@ -30,8 +30,13 @@ export const getDeepgramToken = createServerFn({ method: "POST" }).handler(
       return { token: data.access_token, temporary: true };
     }
 
-    if (res.status === 403) {
-      throw new Error("Speech recognition is unavailable: the Deepgram key needs permission to create temporary tokens.");
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    console.error("Deepgram token grant failed", res.status, detail);
+
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(
+        `Speech recognition is unavailable (Deepgram ${res.status}): ${detail || "the key was refused"}`,
+      );
     }
 
     throw new Error("Speech recognition is temporarily unavailable. Please try again.");
