@@ -71,7 +71,7 @@ const PRACTICE = [
 
 function About() {
   return (
-    <div className="game-shell min-h-screen bg-background">
+    <div className="game-shell flex min-h-screen flex-col bg-background">
       <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
         <header className="flex min-h-32 flex-wrap items-center justify-between gap-4">
           <div>
