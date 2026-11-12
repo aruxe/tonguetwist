@@ -22,7 +22,7 @@
 
 # Full tongue twister playback
 - [x] Add after-race full-text play and stop using the existing Deepgram voice.
-- [ ] Review source and available build diagnostics without app tests.
+- [x] Review source and available build diagnostics without app tests.
 
 # Word pronunciation
 - [x] Make finished-race words playable with Deepgram aura-2-thalia-en using the existing private key.
