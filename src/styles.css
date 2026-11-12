@@ -186,6 +186,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
 .track-finish { background: repeating-conic-gradient(var(--game-ink) 0% 25%, var(--card) 0% 50%) 50% / 12px 12px; }
 .racer-piece { filter: drop-shadow(0 3px 0 color-mix(in oklch, var(--game-ink) 25%, transparent)); }
 .race-text { font-family: var(--font-body); font-weight: 700; }
+.race-word-button { display: inline; height: auto; padding: 0; border: 0; border-radius: 3px; font: inherit; line-height: inherit; vertical-align: baseline; white-space: normal; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; }
 .source-picker { background: var(--secondary); border-radius: 12px; padding: 4px; }
 .source-picker > button { border-radius: 8px; height: auto; min-height: 36px; white-space: normal; }
 .stat-tile { background: var(--card); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 16px; }

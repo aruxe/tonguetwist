@@ -19,3 +19,8 @@
 - [x] Remove password checks and screen; keep the old password URL as a redirect.
 - [x] Remove outdated password references from legal pages and keep the speech-service key private.
 - [x] Review source and available build diagnostics without app tests.
+
+# Word pronunciation
+- [x] Make finished-race words playable with Deepgram aura-2-thalia-en using the existing private key.
+- [x] Cancel previous pronunciation when another word is selected or the race is left.
+- [ ] Review source and available build diagnostics without app tests.
