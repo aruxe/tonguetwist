@@ -15,4 +15,4 @@
 - Public matchmaking owns local simulated arrivals and bot progress in the same match shape as human races; cancel timers and invalidate pending work per search, prefer synchronized real presence before committing, and never add bots to invite rooms — keeps fallback consistent without server state.
 - Terms and Privacy are public routes sharing src/components/LegalPage.tsx; every content page renders src/components/SiteFooter.tsx so legal info stays reachable.
 - Blog listing and articles are public file routes sharing BlogLayout and static article content; this keeps footer-linked reading accessible without server state.
-- After-race pronunciation uses a same-origin public audio proxy with bounded single-word input and the server-held Deepgram key; browser audio cancels on word changes or race exit to prevent overlap and keep credentials private.
+- After-race word and full-text pronunciation share a same-origin public audio proxy with bounded input and the server-held Deepgram key; browser audio cancels on selection changes, stop, or race exit to prevent overlap and keep credentials private.

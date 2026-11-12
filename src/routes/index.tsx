@@ -1,7 +1,7 @@
 import { botState } from "@/lib/bot-pace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users } from "lucide-react";
+import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users, Play, LoaderCircle } from "lucide-react";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -268,6 +268,22 @@ function Index() {
                   </span>
                 ))}
               </p>
+              {finished && (
+                <div className="mt-4">
+                  <Button
+                    variant="gameOutline"
+                    size="icon"
+                    onClick={() => pronunciation.selectedIndex === -1 ? pronunciation.stop() : void pronunciation.playTwister()}
+                    aria-label={pronunciation.selectedIndex === -1 ? "Stop tongue twister playback" : "Play entire tongue twister"}
+                    title={pronunciation.selectedIndex === -1 ? "Stop tongue twister playback" : "Play entire tongue twister"}
+                    aria-busy={pronunciation.selectedIndex === -1 && pronunciation.loading}
+                  >
+                    {pronunciation.selectedIndex === -1
+                      ? pronunciation.loading ? <LoaderCircle className="motion-safe:animate-spin" /> : <Square />
+                      : <Play />}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </RaceTrack>
