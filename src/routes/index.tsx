@@ -5,6 +5,7 @@ import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users }
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
+import { useWordPronunciation } from "@/lib/use-word-pronunciation";
 import { useMatchmaking, MIN_PLAYERS, MAX_PLAYERS } from "@/lib/use-matchmaking";
 import {
   buildTranscriptDisplay,
@@ -125,6 +126,7 @@ function Index() {
   const connecting = race.phase === "connecting";
   const finished = race.phase === "finished";
   const searching = mm.searching;
+  const pronunciation = useWordPronunciation(finished && !searching, quote.text);
 
   // Only ever show a tongue twister that belongs to the race in hand — never
   // the previous one while waiting for players or loading a new race.
@@ -236,7 +238,22 @@ function Index() {
               <p className="race-text text-lg leading-relaxed sm:text-xl">
                 {race.words.map((w, i) => (
                   <span key={i}>
-                    <span
+                    {finished ? (
+                      <Button
+                        variant="raceWord"
+                        onClick={() => void pronunciation.pronounce(w.word, i)}
+                        aria-label={`Pronounce ${w.word}`}
+                        aria-busy={pronunciation.selectedIndex === i && pronunciation.loading}
+                        aria-pressed={pronunciation.selectedIndex === i}
+                        title={pronunciation.selectedIndex === i ? (pronunciation.loading ? "Loading pronunciation…" : "Playing pronunciation") : `Pronounce ${w.word}`}
+                        className={cn(
+                          "text-correct",
+                          pronunciation.selectedIndex === i && "bg-accent text-accent-foreground",
+                        )}
+                      >
+                        {w.word}
+                      </Button>
+                    ) : <span
                       className={cn(
                         "transition-colors duration-150",
                         w.status === "correct" && "text-correct",
@@ -246,7 +263,7 @@ function Index() {
                       )}
                     >
                       {w.word}
-                    </span>
+                    </span>}
                     {w.sep}
                   </span>
                 ))}

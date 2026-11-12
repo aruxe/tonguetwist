@@ -9,6 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        raceWord: "race-word-button hover:bg-accent hover:text-accent-foreground",
         game: "game-button bg-primary text-primary-foreground hover:bg-primary/90",
         gameOutline: "game-button game-button-outline bg-card text-foreground hover:bg-accent",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",

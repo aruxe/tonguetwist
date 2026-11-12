@@ -16,6 +16,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogArticulationPracticeRouteImport } from './routes/blog.articulation-practice'
+import { Route as ApiPublicPronounceRouteImport } from './routes/api/public/pronounce'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +54,11 @@ const BlogArticulationPracticeRoute =
     path: '/blog/articulation-practice',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPronounceRoute = ApiPublicPronounceRouteImport.update({
+  id: '/api/public/pronounce',
+  path: '/api/public/pronounce',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/unlock': typeof UnlockRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
   '/blog/': typeof BlogIndexRoute
+  '/api/public/pronounce': typeof ApiPublicPronounceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/unlock': typeof UnlockRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
   '/blog': typeof BlogIndexRoute
+  '/api/public/pronounce': typeof ApiPublicPronounceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -81,6 +89,7 @@ export interface FileRoutesById {
   '/unlock': typeof UnlockRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
   '/blog/': typeof BlogIndexRoute
+  '/api/public/pronounce': typeof ApiPublicPronounceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -92,6 +101,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/blog/articulation-practice'
     | '/blog/'
+    | '/api/public/pronounce'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -101,6 +111,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/blog/articulation-practice'
     | '/blog'
+    | '/api/public/pronounce'
   id:
     | '__root__'
     | '/'
@@ -110,6 +121,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/blog/articulation-practice'
     | '/blog/'
+    | '/api/public/pronounce'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -120,6 +132,7 @@ export interface RootRouteChildren {
   UnlockRoute: typeof UnlockRoute
   BlogArticulationPracticeRoute: typeof BlogArticulationPracticeRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiPublicPronounceRoute: typeof ApiPublicPronounceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -173,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogArticulationPracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pronounce': {
+      id: '/api/public/pronounce'
+      path: '/api/public/pronounce'
+      fullPath: '/api/public/pronounce'
+      preLoaderRoute: typeof ApiPublicPronounceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -184,6 +204,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnlockRoute: UnlockRoute,
   BlogArticulationPracticeRoute: BlogArticulationPracticeRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiPublicPronounceRoute: ApiPublicPronounceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
