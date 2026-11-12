@@ -22,10 +22,18 @@ export function useWordPronunciation(active: boolean, text: string) {
     };
   }, [active, text]);
 
-  const pronounce = async (word: string, index: number) => {
+  const stop = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    sourceRef.current?.stop();
+    sourceRef.current = null;
+    setSelectedIndex(null);
+    setLoading(false);
+  };
+
+  const play = async (spokenText: string, index: number, mode: "word" | "twister") => {
     if (!active) return;
-    const spokenWord = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    if (!spokenWord) return;
+    if (!spokenText.trim()) return;
 
     requestRef.current?.abort();
     sourceRef.current?.stop();
@@ -43,7 +51,7 @@ export function useWordPronunciation(active: boolean, text: string) {
       const response = await fetch("/api/public/pronounce", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: spokenWord }),
+        body: JSON.stringify({ text: spokenText, mode }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("Pronunciation unavailable");
@@ -64,9 +72,13 @@ export function useWordPronunciation(active: boolean, text: string) {
       if (controller.signal.aborted) return;
       setSelectedIndex(null);
       setLoading(false);
-      toast.error("Couldn’t play that word. Please try again.");
+      toast.error("Couldn’t play the pronunciation. Please try again.");
     }
   };
 
-  return { pronounce, selectedIndex, loading };
+  const pronounce = (word: string, index: number) =>
+    play(word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""), index, "word");
+  const playTwister = () => play(text, -1, "twister");
+
+  return { pronounce, playTwister, stop, selectedIndex, loading };
 }

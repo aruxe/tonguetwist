@@ -20,6 +20,10 @@
 - [x] Remove outdated password references from legal pages and keep the speech-service key private.
 - [x] Review source and available build diagnostics without app tests.
 
+# Full tongue twister playback
+- [x] Add after-race full-text play and stop using the existing Deepgram voice.
+- [x] Review source and available build diagnostics without app tests.
+
 # Word pronunciation
 - [x] Make finished-race words playable with Deepgram aura-2-thalia-en using the existing private key.
 - [x] Cancel previous pronunciation when another word is selected or the race is left.
