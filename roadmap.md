@@ -23,4 +23,4 @@
 # Word pronunciation
 - [x] Make finished-race words playable with Deepgram aura-2-thalia-en using the existing private key.
 - [x] Cancel previous pronunciation when another word is selected or the race is left.
-- [ ] Review source and available build diagnostics without app tests.
+- [x] Review source and available build diagnostics without app tests.
