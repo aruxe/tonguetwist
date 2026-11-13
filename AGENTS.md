@@ -16,3 +16,6 @@
 - Terms and Privacy are public routes sharing src/components/LegalPage.tsx; every content page renders src/components/SiteFooter.tsx so legal info stays reachable.
 - Blog listing and articles are public file routes sharing BlogLayout and static article content; this keeps footer-linked reading accessible without server state.
 - After-race word and full-text pronunciation share a same-origin public audio proxy with bounded input and the server-held Deepgram key; browser audio cancels on selection changes, stop, or race exit to prevent overlap and keep credentials private.
+- Account identity uses a single root auth subscriber and a protected profile route; racing remains public so guests can continue playing.
+- Profiles are created by an auth signup trigger; private completed race results reference profiles with cascade deletion, owner-scoped RLS, and per-user race-key deduplication to keep history private and avoid duplicate saves.
+- Account reads, profile updates, and race saving use authenticated server functions; only self-account deletion uses an admin client inside the verified handler, and statistics are personal client-reported results rather than verified leaderboard scores.

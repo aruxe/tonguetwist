@@ -45,6 +45,9 @@
 }
 
 :root {
+  --google-button-background: #FFFFFF;
+  --google-button-border: #747775;
+  --google-button-text: #1F1F1F;
   --radius: 0.5rem;
   --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
@@ -94,6 +97,7 @@
 }
 
 @layer utilities {
+  .google-auth-button { background: var(--google-button-background); color: var(--google-button-text); border: 1px solid var(--google-button-border); gap: 10px; padding-inline: 12px; font-weight: 500; font-size: 14px; line-height: 20px; }
   .font-race {
     font-family: var(--font-mono-race);
   }

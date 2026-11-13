@@ -28,3 +28,7 @@
 - [x] Make finished-race words playable with Deepgram aura-2-thalia-en using the existing private key.
 - [x] Cancel previous pronunciation when another word is selected or the race is left.
 - [x] Review source and available build diagnostics without app tests.
+# Accounts
+- [x] Add signup, signin, profiles, race history and averages.
+- [x] Add password recovery, password change, and account deletion.
+- [x] Review source and available diagnostics without browser testing.

@@ -22,6 +22,13 @@
       "when": 1791982596722,
       "tag": "0002_add_problematic_to_tongue_twisters",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794571920691,
+      "tag": "0003_add_profiles_and_race_history",
+      "breakpoints": true
     }
   ]
 }

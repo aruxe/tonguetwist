@@ -14,6 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      race_results: {
+        Row: {
+          accuracy: number
+          elapsed_ms: number
+          finished_at: string
+          id: string
+          placement: number
+          player_count: number
+          race_key: string
+          twister_text: string
+          user_id: string
+          word_count: number
+          wpm: number
+        }
+        Insert: {
+          accuracy: number
+          elapsed_ms: number
+          finished_at?: string
+          id?: string
+          placement: number
+          player_count: number
+          race_key: string
+          twister_text: string
+          user_id: string
+          word_count: number
+          wpm: number
+        }
+        Update: {
+          accuracy?: number
+          elapsed_ms?: number
+          finished_at?: string
+          id?: string
+          placement?: number
+          player_count?: number
+          race_key?: string
+          twister_text?: string
+          user_id?: string
+          word_count?: number
+          wpm?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tongue_twisters: {
         Row: {
           char_count: number
@@ -88,7 +156,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      my_race_averages: {
+        Args: never
+        Returns: {
+          average_accuracy: number
+          average_time_ms: number
+          average_wpm: number
+          best_wpm: number
+          race_count: number
+          wins: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

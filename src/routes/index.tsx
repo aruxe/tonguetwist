@@ -1,6 +1,11 @@
 import { botState } from "@/lib/bot-pace";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAccount } from "@/components/AccountProvider";
+import { AccountMenu } from "@/components/AccountMenu";
+import { saveRaceResult } from "@/lib/account.functions";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users, Play, LoaderCircle } from "lucide-react";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
@@ -71,7 +76,14 @@ function Index() {
   const race = useSpeechRace(quote.text);
   const [now, setNow] = useState(() => Date.now());
   const [myFinishMs, setMyFinishMs] = useState<number | null>(null);
-  const mm = useMatchmaking();
+  const { user, displayName } = useAccount();
+  const mm = useMatchmaking(user ? displayName : undefined);
+  const saveResult = useServerFn(saveRaceResult);
+  const queryClient = useQueryClient();
+  const raceOwner = useRef<string | null>(null);
+  const savedRaces = useRef(new Set<string>());
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveAttempt, setSaveAttempt] = useState(0);
   const { room } = Route.useSearch();
   const navigate = Route.useNavigate();
   const inviteLink = (code: string) => `${window.location.origin}/?room=${code}`;
@@ -92,6 +104,8 @@ function Index() {
   // A match was found: load its twister and count down to the shared start.
   useEffect(() => {
     if (!mm.match) return;
+    raceOwner.current = user?.id ?? null;
+    setSaveFailed(false);
     setMyFinishMs(null);
     setNow(Date.now());
     setQuote({ text: mm.match.text, author: mm.match.author });
@@ -153,6 +167,25 @@ function Index() {
   }, [finished, mm.match, myFinishMs]);
 
   const total = race.words.length || 1;
+  useEffect(() => {
+    const match = mm.match;
+    if (!finished || !match || myFinishMs === null || !user || raceOwner.current !== user.id) return;
+    const key = `${user.id}:${match.roomId}`;
+    if (savedRaces.current.has(key)) return;
+    savedRaces.current.add(key);
+    const placement = 1 + match.players.filter(p => {
+      if (p.id === mm.myId) return false;
+      const finish = p.botWpm !== undefined ? botState(p.id, p.botWpm, total, myFinishMs).finishMs : mm.progress[p.id]?.finishMs;
+      return finish != null && finish < myFinishMs;
+    }).length;
+    void saveResult({ data: { race_key: match.roomId, twister_text: match.text, word_count: total, elapsed_ms: Math.max(1, Math.round(race.elapsedMs)), wpm, accuracy, placement, player_count: match.players.length } }).then(() => {
+      setSaveFailed(false);
+      void queryClient.invalidateQueries({ queryKey: ['account'] });
+      void queryClient.invalidateQueries({ queryKey: ['race-history'] });
+    }).catch(() => { savedRaces.current.delete(key); setSaveFailed(true); });
+    // Save once per completed race; retry only on an explicit request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, myFinishMs, mm.match?.roomId, user?.id, saveAttempt]);
   const lanes: Lane[] = (searching ? mm.waitingPlayers : mm.match?.players ?? [])
     .map((p) => {
       const pr = mm.progress[p.id];
@@ -209,7 +242,8 @@ function Index() {
               Your voice. Your race. Your crown.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <AccountMenu />
             <div className="inline-flex items-center gap-2 rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
             <Button asChild variant="gameOutline" className="h-10 px-4 text-sm">
               <Link to="/about">About</Link>
@@ -332,6 +366,7 @@ function Index() {
               <span className="font-bold text-primary">{accuracy}%</span>{" "}
               accuracy.
             </p>
+            {saveFailed && <div className="mt-3 text-sm text-destructive"><p>Your race statistics could not be saved.</p><Button variant="gameOutline" onClick={() => { setSaveFailed(false); setSaveAttempt(n => n + 1); }}>Retry saving</Button></div>}
           </section>
         )}
 

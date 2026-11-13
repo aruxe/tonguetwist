@@ -8,13 +8,13 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "How SpeakRacer handles your voice: no account, no name, no email. Your audio is streamed to speech-to-text and never stored, and race progress disappears when the race ends.",
+          "How SpeakRacer handles voice audio, optional accounts, display names, and private saved race statistics.",
       },
       { property: "og:title", content: "Privacy Policy — SpeakRacer" },
       {
         property: "og:description",
         content:
-          "How SpeakRacer handles your voice: no account, no name, no email. Your audio is streamed to speech-to-text and never stored, and race progress disappears when the race ends.",
+          "How SpeakRacer handles voice audio, optional accounts, display names, and private saved race statistics.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -28,16 +28,15 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "The short version",
     body: [
-      "SpeakRacer has no sign-up, so there is no name, email address, phone number or birthday to collect. What the game does handle is your voice and your race progress, and both are dealt with in the two sections below.",
+      "You can play SpeakRacer as a guest or create an optional account. Accounts store an email address, a display name, and statistics from races completed while signed in. SpeakRacer does not store your voice audio or transcript.",
     ],
   },
   {
     heading: "What is never collected",
     bullets: [
-      "No account details — there is nothing to fill in.",
       "No payment details — the game is free to play.",
       "No advertising or social tracking scripts, and no advertising cookies.",
-      "No profile of you, and nothing is sold or shared for marketing.",
+      "Your account information is not sold or shared for marketing.",
     ],
   },
   {
@@ -45,7 +44,7 @@ const SECTIONS: LegalSection[] = [
     body: [
       "The microphone is only live while you are in a race, plus a short permission check when the page opens.",
       "Your audio is streamed straight to the speech-to-text service over an encrypted connection, which sends back the words it hears so the game can fill them in.",
-      "SpeakRacer does not store your audio or your transcript. When the race ends, nothing is kept.",
+      "SpeakRacer does not store your audio or your transcript. Signed-in users' completed race statistics are saved separately.",
       "To hear you better, the listener is told which tongue twister you are reading, so those words go along as hints. They are the game's own words, not anything about you.",
       "The speech-to-text service is run by another company, which has its own privacy policy covering how long it keeps anything on its side.",
     ],
@@ -54,10 +53,10 @@ const SECTIONS: LegalSection[] = [
     heading: "During a race",
     body: [
       "The other racers in your race can see:",
-      "That progress travels through a live relay between the browsers in your race and is not written to a table — when the race ends or you leave, it is gone. The relay only ever sees these small numbers and the guest label.",
+      "Live progress travels through a relay between the browsers in your race. The relay sees progress numbers and your display name or guest label, not your email. Completed race statistics are saved privately for signed-in users.",
     ],
     bullets: [
-      "A guest label — Guest 1, Guest 2, and so on. It is picked by position, not by you.",
+      "Your display name if signed in, or a guest label if playing without an account.",
       "How many words you have got right, your words per minute, and when you cross the line.",
       "Which lane your tongue is in, updating as you speak.",
     ],
@@ -67,7 +66,8 @@ const SECTIONS: LegalSection[] = [
     bullets: [
       "The tongue twister library: the text, who it is credited to, and a flag for problematic.",
       "Pressing Report on a twister only flips that flag; it adds nothing about you.",
-      "Nothing that points back to you is written to the database at any point.",
+      "For accounts: your email and sign-in information, display name, and completed race history including the tongue twister, WPM, accuracy, duration, placement, and completion date.",
+      "Your race history and averages are visible only to your account. Race statistics are recorded from the time you create an account and race while signed in; earlier guest races are not recovered.",
     ],
   },
   {
@@ -85,7 +85,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Who else can see things",
     bullets: [
-      "People in your race see your progress and guest label for the length of that race.",
+      "People in your race see your progress and display name or guest label for the length of that race.",
       "Anyone with your invite link can join that room.",
       "Nobody outside your race can follow what you do.",
     ],
@@ -99,7 +99,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Children",
     body: [
-      "SpeakRacer is not aimed at children and asks for no personal details from anyone. If a child plays, it should be with a grown-up who is fine with the microphone being used.",
+      "SpeakRacer is not aimed at children. If a child plays, it should be with a grown-up who is fine with the microphone being used.",
     ],
   },
   {
@@ -108,7 +108,7 @@ const SECTIONS: LegalSection[] = [
       "Stop racing at any time — the microphone goes off when the race does.",
       "Turn the microphone off for this site in your browser settings.",
       "Clear this site's data to remove the random guest ID your browser made up.",
-      "Because no personal record of you is kept, there is nothing to download or delete on request.",
+      "Edit your display name, change your password, or delete your account from your profile. Account deletion removes your profile and saved race history permanently.",
     ],
   },
   {
@@ -124,8 +124,8 @@ function Privacy() {
     <LegalPage
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="7 November 2026"
-      intro="SpeakRacer listens to your voice, so you should know exactly what happens to it. The honest answer: it is heard, turned into words, and then forgotten. Nothing here is stored about you."
+      updated="13 November 2026"
+      intro="Your voice is turned into race progress without SpeakRacer storing audio or transcripts. Optional accounts keep your display name and private race statistics."
       sections={SECTIONS}
     />
   );
