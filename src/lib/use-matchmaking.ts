@@ -21,7 +21,7 @@ export interface PlayerProgress {
   finishMs: number | null;
 }
 
-type LobbyMeta = { joinedAt: number; waiting: boolean; name?: string };
+type LobbyMeta = { joinedAt: number; waiting: boolean; name?: string | undefined };
 
 /**
  * Auto-matchmaking over realtime presence: every waiting visitor sits in one
@@ -58,7 +58,7 @@ export function useMatchmaking(displayName?: string) {
   const joinedAtRef = useRef(0);
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [isHost, setIsHost] = useState(false);
-  const waitingRef = useRef<{ id: string; name?: string }[]>([]);
+  const waitingRef = useRef<{ id: string; name?: string | undefined }[]>([]);
 
   const leaveLobby = useCallback(() => {
     generationRef.current += 1;

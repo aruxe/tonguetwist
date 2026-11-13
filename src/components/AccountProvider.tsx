@@ -20,10 +20,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'PASSWORD_RECOVERY'].includes(event)) return;
       revision++;
+      if (event === 'PASSWORD_RECOVERY') sessionStorage.setItem('speakracer-recovery', 'true');
+      if (event === 'SIGNED_OUT') sessionStorage.removeItem('speakracer-recovery');
       setUser(session?.user ?? null);
       setLoading(false);
-      void router.invalidate();
-      if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
+      queueMicrotask(() => {
+        void router.invalidate();
+        if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
+      });
     });
     const initialRevision = revision;
     void supabase.auth.getUser().then(({ data }) => { if (active && revision === initialRevision) { setUser(data.user); setLoading(false); } });
