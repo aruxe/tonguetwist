@@ -21,14 +21,16 @@ export interface PlayerProgress {
   finishMs: number | null;
 }
 
-type LobbyMeta = { joinedAt: number; waiting: boolean };
+type LobbyMeta = { joinedAt: number; waiting: boolean; name?: string };
 
 /**
  * Auto-matchmaking over realtime presence: every waiting visitor sits in one
  * shared lobby. The longest-waiting player acts as host — once 2+ are waiting
  * it picks up to MAX_PLAYERS of them, chooses a twister and broadcasts the match.
  */
-export function useMatchmaking() {
+export function useMatchmaking(displayName?: string) {
+  const nameRef = useRef(displayName);
+  nameRef.current = displayName;
   const myId = useRef(
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
@@ -56,7 +58,7 @@ export function useMatchmaking() {
   const joinedAtRef = useRef(0);
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [isHost, setIsHost] = useState(false);
-  const waitingRef = useRef<{ id: string }[]>([]);
+  const waitingRef = useRef<{ id: string; name?: string }[]>([]);
 
   const leaveLobby = useCallback(() => {
     generationRef.current += 1;
@@ -117,7 +119,7 @@ export function useMatchmaking() {
       const real = waitingRef.current.slice(0, MAX_PLAYERS);
       if (real[0]?.id !== myId) return;
       const players: MatchPlayer[] = real.length >= MIN_PLAYERS
-        ? real.map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` }))
+        ? real.map((p, i) => ({ id: p.id, name: p.name || `Guest ${i + 1}` }))
         : simulated && real.length === 1 ? chosen : [];
       if (players.length < MIN_PLAYERS) return;
       const m: Match = {
@@ -200,13 +202,13 @@ export function useMatchmaking() {
       if (lobbyRef.current !== ch) return;
       const state = ch.presenceState<LobbyMeta>();
       const waiting = Object.entries(state)
-        .map(([id, metas]) => ({ id, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting }))
+        .map(([id, metas]) => ({ id, name: typeof metas[0]?.name === 'string' ? metas[0].name.slice(0, 40) : undefined, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting }))
         .filter((p) => p.waiting)
         .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
       waitingRef.current = waiting;
       if (code || waiting.length !== 1 || waiting[0]?.id !== myId) stopBotArrivals();
       const visible = [
-        ...waiting.map((p, i) => ({ id: p.id, name: p.id === myId ? "You" : `Guest ${i + 1}` })),
+        ...waiting.map((p, i) => ({ id: p.id, name: p.id === myId ? "You" : p.name || `Guest ${i + 1}` })),
         ...botsRef.current,
       ];
       setWaitingPlayers(visible);
@@ -222,7 +224,7 @@ export function useMatchmaking() {
     ch.subscribe((status) => {
       if (lobbyRef.current !== ch) return;
       if (status === "SUBSCRIBED") {
-        void ch.track({ joinedAt: joinedAtRef.current, waiting: true } satisfies LobbyMeta);
+        void ch.track({ joinedAt: joinedAtRef.current, waiting: true, name: nameRef.current } satisfies LobbyMeta);
       }
     });
   }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom, scheduleBots, stopBotArrivals]);
