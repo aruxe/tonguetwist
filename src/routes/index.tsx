@@ -345,7 +345,6 @@ function Index() {
               )}
               {race.interim && <span>{race.interim} </span>}
             </p>
-            {saveFailed && <div className="mt-3 text-sm text-destructive"><p>Your race statistics could not be saved.</p><Button variant="gameOutline" onClick={() => { setSaveFailed(false); setSaveAttempt(n => n + 1); }}>Retry saving</Button></div>}
           </section>
         )}
 
@@ -367,6 +366,7 @@ function Index() {
               <span className="font-bold text-primary">{accuracy}%</span>{" "}
               accuracy.
             </p>
+            {saveFailed && <div className="mt-3 text-sm text-destructive"><p>Your race statistics could not be saved.</p><Button variant="gameOutline" onClick={() => { setSaveFailed(false); setSaveAttempt(n => n + 1); }}>Retry saving</Button></div>}
           </section>
         )}
 
