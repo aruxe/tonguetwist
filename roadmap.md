@@ -31,4 +31,4 @@
 # Accounts
 - [x] Add signup, signin, profiles, race history and averages.
 - [x] Add password recovery, password change, and account deletion.
-- [ ] Review source and available diagnostics without browser testing.
+- [x] Review source and available diagnostics without browser testing.
