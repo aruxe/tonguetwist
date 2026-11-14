@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "@/components/AccountProvider";
 import { AccountMenu } from "@/components/AccountMenu";
 import { saveRaceResult } from "@/lib/account.functions";
-import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users, Play, LoaderCircle } from "lucide-react";
+import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Users, Play, LoaderCircle } from "lucide-react";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
