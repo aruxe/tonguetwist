@@ -519,6 +519,7 @@ function Index() {
         </section>
 
         {/* Stats bar */}
+        {finished && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "WPM", value: String(wpm) },
@@ -539,6 +540,7 @@ function Index() {
             </div>
           ))}
         </section>
+        )}
 
         {/* Invite friends */}
         {!racing && !searching && !connecting && !room && (
