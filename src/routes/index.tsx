@@ -540,6 +540,7 @@ function Index() {
             </div>
           ))}
         </section>
+        )}
 
         {/* Invite friends */}
         {!racing && !searching && !connecting && !room && (
