@@ -443,12 +443,7 @@ function Index() {
               Stop
             </Button>
           )}
-          {!racing && !searching && !connecting && !room ? (
-            <Button variant="gameOutline" onClick={inviteFriends} className="h-16 gap-2 px-8 text-lg">
-              <Link2 className="h-5 w-5" />
-              Invite friends
-            </Button>
-          ) : !racing && !searching && room ? (
+          {!racing && !searching && room ? (
             <Button variant="gameOutline" onClick={leavePrivate} className="h-16 px-8 text-lg">
               Leave private room
             </Button>
@@ -544,6 +539,24 @@ function Index() {
             </div>
           ))}
         </section>
+
+        {/* Invite friends */}
+        {!racing && !searching && !connecting && !room && (
+          <section className="game-panel bg-card p-6 text-center sm:p-8">
+            <Users className="mx-auto h-8 w-8 text-primary" />
+            <h2 className="mt-3 font-display text-2xl font-bold text-game-ink">
+              Race your friends
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground sm:text-base">
+              Open a private room and send the invite link to your friends — up
+              to five tongues on the track.
+            </p>
+            <Button variant="game" onClick={inviteFriends} className="mt-5 h-14 gap-2 px-8 text-lg">
+              <Link2 className="h-5 w-5" />
+              Invite friends
+            </Button>
+          </section>
+        )}
       </div>
 
       <SiteFooter />
