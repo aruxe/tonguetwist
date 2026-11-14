@@ -19,16 +19,22 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          newsletter_subscribed: boolean
+          terms_accepted: boolean
         }
         Insert: {
           created_at?: string
           display_name?: string
           id: string
+          newsletter_subscribed?: boolean
+          terms_accepted?: boolean
         }
         Update: {
           created_at?: string
           display_name?: string
           id?: string
+          newsletter_subscribed?: boolean
+          terms_accepted?: boolean
         }
         Relationships: []
       }

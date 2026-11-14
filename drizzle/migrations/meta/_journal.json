@@ -29,6 +29,13 @@
       "when": 1794571920691,
       "tag": "0003_add_profiles_and_race_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794671373149,
+      "tag": "0004_add_profile_opt_in_columns",
+      "breakpoints": true
     }
   ]
 }
