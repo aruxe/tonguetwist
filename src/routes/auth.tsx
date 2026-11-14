@@ -6,6 +6,7 @@ import '@lovable.dev/cloud-auth-js/styles.css';
 import { useAccount } from '@/components/AccountProvider';
 import { AccountPage, accountHead } from '@/components/AccountPage';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
@@ -13,13 +14,14 @@ export const Route = createFileRoute('/auth')({ head: () => accountHead('Your ac
 function Auth() {
  const [mode, setMode] = useState<'signup' | 'signin' | 'forgot'>('signup');
  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [name, setName] = useState('');
+ const [newsletter, setNewsletter] = useState(true); const [terms, setTerms] = useState(true);
  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
  const { user } = useAccount(); const navigate = Route.useNavigate();
  useEffect(() => { if (user) void navigate({ to: '/profile', replace: true }); }, [user, navigate]);
  const submit = async (event: FormEvent) => {
   event.preventDefault(); setBusy(true); setMessage('');
   try {
-   if (mode === 'signup') { const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name.trim() }, emailRedirectTo: window.location.origin } }); if (error) throw error; if (!data.session) setMessage('Check your email to confirm your account before signing in.'); }
+   if (mode === 'signup') { const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name.trim(), newsletter_subscribed: newsletter, terms_accepted: terms }, emailRedirectTo: window.location.origin } }); if (error) throw error; if (!data.session) setMessage('Check your email to confirm your account before signing in.'); }
    else if (mode === 'signin') { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw error; }
    else { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }); if (error) throw error; setMessage('If an account exists for this email, a password reset link is on its way.'); }
   } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not continue. Try again.'); } finally { setBusy(false); }
@@ -30,7 +32,11 @@ function Auth() {
  <form onSubmit={submit} className="space-y-4">
  {mode === 'signup' && <div className="space-y-2"><Label htmlFor="display-name">Display name</Label><Input id="display-name" value={name} onChange={e => setName(e.target.value)} required maxLength={40} minLength={1} autoComplete="nickname" /></div>}
  <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" /></div>
- {mode !== 'forgot' && <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></div>}
+  {mode !== 'forgot' && <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></div>}
+  {mode === 'signup' && <div className="space-y-3">
+  <div className="flex items-center gap-2"><Checkbox id="newsletter" checked={newsletter} onCheckedChange={v => setNewsletter(v === true)} /><Label htmlFor="newsletter" className="font-normal">Subscribe to our newsletter</Label></div>
+  <div className="flex items-center gap-2"><Checkbox id="terms" checked={terms} onCheckedChange={v => setTerms(v === true)} /><Label htmlFor="terms" className="font-normal">Accept our terms of services</Label></div>
+  </div>}
  {message && <p role="status" className="text-sm">{message}</p>}
  <Button variant="game" type="submit" disabled={busy} className="h-11 w-full">{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'signin' ? 'Sign in' : 'Send reset link'}</Button>
  </form>
