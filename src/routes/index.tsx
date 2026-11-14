@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "@/components/AccountProvider";
 import { AccountMenu } from "@/components/AccountMenu";
 import { saveRaceResult } from "@/lib/account.functions";
-import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Crown, Users, Play, LoaderCircle } from "lucide-react";
+import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Users, Play, LoaderCircle } from "lucide-react";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
 import { useSpeechRace } from "@/lib/use-speech-race";
@@ -244,7 +244,6 @@ function Index() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AccountMenu />
-            <div className="inline-flex items-center gap-2 rounded-xl border-2 border-card bg-game-yellow px-4 py-2 font-extrabold text-game-ink"><Crown className="h-5 w-5" /> {racing ? "RACE ON!" : finished ? "FINISH LINE!" : "READY TO RACE?"}</div>
             <Button asChild variant="gameOutline" className="h-10 px-4 text-sm">
               <Link to="/about">About</Link>
             </Button>
