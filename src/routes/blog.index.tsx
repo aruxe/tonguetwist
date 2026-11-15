@@ -4,7 +4,10 @@ import { BlogLayout } from "@/components/BlogLayout";
 import { Button } from "@/components/ui/button";
 import { articulationPost, tongueTwistersPost } from "@/lib/blog-posts";
 
-const POSTS = [tongueTwistersPost, { ...articulationPost, slug: "articulation-practice", imageAlt: "A speaker practising in front of a mirror with an open book nearby" }];
+const POSTS = [
+  { ...tongueTwistersPost, to: "/blog/tongue-twisters" },
+  { ...articulationPost, slug: "articulation-practice", imageAlt: "A speaker practising in front of a mirror with an open book nearby", to: "/blog/articulation-practice" },
+] as const;
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
