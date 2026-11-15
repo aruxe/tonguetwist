@@ -10,26 +10,33 @@ const LINKS = [
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-auto w-full border-t-4 border-card bg-game-yellow">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-7 sm:flex-row sm:justify-between sm:px-8">
+    <footer className="mt-auto w-full border-t border-border bg-card">
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:grid-cols-[1fr_auto] sm:items-center sm:px-8">
         <div className="text-center sm:text-left">
-          <div className="font-display text-xl font-bold text-game-ink">SpeakRacer</div>
-          <p className="mt-1 text-xs font-bold text-game-ink/70">
+          <div className="font-display text-lg font-bold text-game-ink">SpeakRacer</div>
+          <p className="mt-1 text-xs text-muted-foreground">
             Your voice. Your race. Your crown.
           </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-2">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-end"
+        >
           {LINKS.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-xl border-2 border-card bg-card px-4 py-2 text-sm font-extrabold text-game-ink transition-transform hover:-translate-y-0.5"
+              className="text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <p className="text-xs font-bold text-game-ink/70">© {year} SpeakRacer</p>
+      </div>
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-5xl px-4 py-4 text-center text-xs text-muted-foreground sm:px-8 sm:text-left">
+          © {year} SpeakRacer. All rights reserved.
+        </p>
       </div>
     </footer>
   );
