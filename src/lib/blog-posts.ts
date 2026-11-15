@@ -1,4 +1,91 @@
 import articulationImage from "@/assets/articulation-practice.jpg";
+import tongueTwistersImage from "@/assets/tongue-twisters-world.jpg";
+
+export const tongueTwistersPost = {
+  slug: "tongue-twisters",
+  title: "The Wonderful World of Tongue Twisters",
+  description: "Why are tongue twisters so tricky, where did they come from, and how do you master one? A playful tour of the world's twistiest sentences.",
+  date: "November 15, 2026",
+  dateTime: "2026-11-15",
+  category: "Tongue twisters",
+  image: tongueTwistersImage,
+  imageAlt: "Cartoon tongues tangled and knotted together on a sky-blue background",
+  intro: "Say this out loud: “She sells seashells by the seashore.” Easy enough? Now say it three times, quickly. If your tongue just tied itself into a small knot, congratulations — you have discovered the strange joy of the tongue twister. These deceptively simple sentences have been tripping people up for centuries, and we still can’t get enough of them.",
+  sections: [
+    {
+      title: "Why are tongue twisters so tricky?",
+      paragraphs: [
+        "A tongue twister is a phrase or sentence built to be hard to say, especially at speed. The words themselves are usually ordinary — there is nothing difficult about “she,” “sells” or “seashells” on their own. The trouble starts when similar sounds are packed close together and your mouth has to switch between them faster than it would like.",
+        "That is exactly what makes them so entertaining. You know precisely what you want to say, your brain has the sentence ready, and yet what comes out is “she shells she shells.” The gap between intention and delivery is where the laughter lives. It is a small, harmless way to watch your own speaking machinery slip a gear — and then try again.",
+      ],
+    },
+    {
+      title: "A brief history of twisted tongues",
+      paragraphs: [
+        "Tongue twisters are older than you might think. Many of the classics come from nineteenth-century England, where they appeared in nursery rhymes and elocution books. “Peter Piper picked a peck of pickled peppers” was already in print by 1813, and “She sells seashells” is often linked to the fossil hunter Mary Anning, who sold shells on the Dorset coast — a nice story, even if historians aren’t entirely sure it’s true.",
+        "They are not just an English habit, though. Nearly every language has its own collection of verbal obstacle courses, built around whatever sounds that language finds awkward. They have travelled through schoolyards, radio shows and speech classes, and today they spread faster than ever — a good twister can circle the internet in an afternoon.",
+      ],
+    },
+    {
+      title: "The science behind the stumble",
+      paragraphs: [
+        "Speaking is one of the most complicated things your body does. Your brain plans each sound, then coordinates your tongue, lips, jaw and vocal cords through dozens of tiny, precise movements every second. Most of the time this runs on autopilot.",
+        "Tongue twisters break the autopilot. When two sounds are similar but not identical — like “s” and “sh” — your brain’s motor plan for one bleeds into the other. Researchers who study speech errors have found that these slips follow patterns: sounds tend to swap with their neighbours, or an earlier sound sneaks back in later. Even fluent, confident speakers make these mistakes, because the difficulty is in the planning, not in how well you know the words.",
+      ],
+    },
+    {
+      title: "Why practising them is actually good for you",
+      paragraphs: [
+        "Behind the silliness, tongue twisters are a genuine workout for your speech. Repeating tricky sound combinations trains your articulation — the precision of your tongue and lips — and encourages you to slow down and notice what your mouth is doing. That awareness carries over into clearer everyday speech.",
+        "They are also a classic warm-up. Actors, singers and public speakers have used them for generations to loosen up before going on stage, because a few rounds of “red lorry, yellow lorry” wakes up the whole vocal apparatus. For children, twisters turn language practice into a game, and for anyone learning English they are a playful way to meet sounds that don’t exist in their first language. And there is a quiet confidence benefit too: once you have conquered “the sixth sick sheikh’s sixth sheep is sick,” a Monday-morning presentation feels a little less intimidating.",
+      ],
+    },
+    {
+      title: "The world’s most famous tongue twisters",
+      paragraphs: [
+        "A few twisters have achieved genuine celebrity status. “Peter Piper picked a peck of pickled peppers” is perhaps the most quoted of all. “She sells seashells by the seashore” is the one everyone attempts three times fast. And “How much wood would a woodchuck chuck if a woodchuck could chuck wood?” has inspired songs, jokes and at least one serious scientific estimate (about 700 pounds, in case you were wondering).",
+        "Beyond the English classics, every language offers its own gems — French speakers wrestle with “un chasseur sachant chasser,” and German has famously thorny ones of its own. Wherever there is speech, someone has found a way to make it delightfully difficult.",
+      ],
+    },
+    {
+      title: "A twister for every age and skill level",
+      paragraphs: [
+        "If you are just starting out, keep it short and gentle: “red lorry, yellow lorry” or “toy boat” (deceptively brutal at speed) are perfect warm-ups. Children tend to love the silly, bouncy ones — anything with repeating sounds they can giggle their way through.",
+        "Ready for more? Longer classics like the full Peter Piper verse will keep adults busy. And for the truly brave, there are the near-impossible ones — “the sixth sick sheikh’s sixth sheep is sick” has humbled generations of confident speakers. There is always another level.",
+      ],
+    },
+    {
+      title: "How to master a tongue twister",
+      paragraphs: [
+        "The secret is unglamorous: start slowly. Say the twister at a crawl, pronouncing every sound as clearly as you can. If it is a long one, break it into chunks of two or three words and master each chunk before joining them together.",
+        "Then, and only then, add speed — a little at a time. The moment you stumble, drop back to a comfortable pace and build up again. Speed is the reward for accuracy, not a substitute for it. Keep practising in short bursts, and one day the sentence that defeated you will roll off your tongue like it was never hard at all.",
+      ],
+    },
+    {
+      title: "Fun challenges to try",
+      paragraphs: [
+        "The classic is the three-times-fast challenge: say the twister three times in a row, as quickly as possible, without a single slip. Harder than it sounds. The speed challenge is simpler — how fast can you say it once, cleanly? And the no-mistakes challenge flips it around: how many times can you repeat it before you finally trip?",
+        "All of these are better with company. Challenge a friend, a sibling or a colleague, take turns, and keep score if you must. Or take it to the track: in SpeakRacer, everyone races the same twister at once, and the first clean read to the finish takes the crown.",
+      ],
+    },
+    {
+      title: "Can you create your own?",
+      paragraphs: [
+        "Absolutely — and it is surprisingly fun. The recipe has three ingredients. First, repetition and alliteration: pick one sound and lean on it heavily, the way Peter Piper leans on “p.” Second, similar-but-different sounds: pair “s” with “sh,” or “t” with “d,” so the mouth has to keep switching. Third, rhythm: a good twister has a bounce to it, almost like a drum beat.",
+        "Start with a sound, find a handful of words that share it, and string them into a sentence that just about makes sense. “Six silly snakes slithered sideways” won’t win any literary prizes, but try saying it five times fast and you will see that it works. The best twisters are a little ridiculous — that is part of the charm.",
+      ],
+    },
+    {
+      title: "More than just a mouthful of words",
+      paragraphs: [
+        "Tongue twisters have survived for centuries because they sit at a perfect intersection: they are games, they are speech practice, and they are a shared joke that works in every language. They ask nothing of you except a voice and a willingness to laugh at yourself.",
+        "So pick a favourite, practise it slowly, then race it fast. Share the ones that defeat you, invent a few of your own, and if you fancy some competition, you know where to find the track. Your tongue will thank you — eventually.",
+      ],
+    },
+  ],
+};
+
+export const articulationPost = {
 
 export const articulationPost = {
   title: "The Importance of Articulation Practice: Building Clear and Confident Speech",
