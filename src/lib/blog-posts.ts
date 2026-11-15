@@ -86,8 +86,6 @@ export const tongueTwistersPost = {
 };
 
 export const articulationPost = {
-
-export const articulationPost = {
   title: "The Importance of Articulation Practice: Building Clear and Confident Speech",
   description: "Explore how articulation works, why regular practice matters, and simple exercises for clearer, more confident everyday speech.",
   date: "November 7, 2026",
