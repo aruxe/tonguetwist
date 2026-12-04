@@ -22,6 +22,7 @@ export type Database = {
           newsletter_subscribed: boolean
           terms_accepted: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -52,6 +53,7 @@ export type Database = {
           word_count: number
           wpm: number
         }
+        ComputedFields: never
         Insert: {
           accuracy: number
           elapsed_ms: number
@@ -96,6 +98,7 @@ export type Database = {
           problematic: boolean
           text: string
         }
+        ComputedFields: never
         Insert: {
           char_count: number
           created_at?: string
@@ -127,6 +130,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           contributor?: string | null
@@ -163,7 +167,7 @@ export type Database = {
     }
     Functions: {
       my_race_averages: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           average_accuracy: number
           average_time_ms: number
