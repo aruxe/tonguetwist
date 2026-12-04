@@ -151,6 +151,10 @@ function Index() {
       race.phase === "racing" ||
       race.phase === "finished");
 
+  // The text is picked the moment a search starts, so it can be read while
+  // the other racers are still arriving.
+  const pending = mm.match ? null : mm.pendingText;
+
   // Share my progress with the other racers.
   useEffect(() => {
     if (!mm.match) return;
@@ -266,7 +270,7 @@ function Index() {
               : "Press “Find a race” to join other online racers."
           }
         >
-          {showTwister && (
+          {showTwister ? (
             <div className="border-t-2 border-border mt-5 pt-5">
               <p className="race-text text-lg leading-relaxed sm:text-xl">
                 {race.words.map((w, i) => (
@@ -318,7 +322,13 @@ function Index() {
                 </div>
               )}
             </div>
-          )}
+          ) : pending ? (
+            <div className="border-t-2 border-border mt-5 pt-5">
+              <p className="race-text text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                {pending.text}
+              </p>
+            </div>
+          ) : null}
         </RaceTrack>
 
 

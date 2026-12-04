@@ -21,7 +21,16 @@ export interface PlayerProgress {
   finishMs: number | null;
 }
 
-type LobbyMeta = { joinedAt: number; waiting: boolean; name?: string | undefined };
+type LobbyMeta = {
+  joinedAt: number;
+  waiting: boolean;
+  name?: string | undefined;
+  /** The host's pre-picked twister, shared with everyone waiting. */
+  text?: string | undefined;
+};
+
+/** Longest twister a host publishes in its presence payload. */
+const MAX_LOBBY_TEXT = 500;
 
 /**
  * Auto-matchmaking over realtime presence: every waiting visitor sits in one
@@ -59,12 +68,18 @@ export function useMatchmaking(displayName?: string) {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [isHost, setIsHost] = useState(false);
   const waitingRef = useRef<{ id: string; name?: string | undefined }[]>([]);
+  const pendingRef = useRef<{ text: string; author: string } | null>(null);
+  const fetchingRef = useRef(false);
+  const [pendingText, setPendingText] = useState<{ text: string; author: string } | null>(null);
 
   const leaveLobby = useCallback(() => {
     generationRef.current += 1;
     stopBotArrivals();
     waitingRef.current = [];
     setWaitingPlayers([]);
+    pendingRef.current = null;
+    fetchingRef.current = false;
+    setPendingText(null);
     if (lobbyRef.current) {
       void supabase.removeChannel(lobbyRef.current);
       lobbyRef.current = null;
@@ -96,6 +111,34 @@ export function useMatchmaking(displayName?: string) {
     roomRef.current = ch;
   }, [leaveRoom]);
 
+  /**
+   * The host picks the twister as soon as it starts waiting and publishes it in
+   * its presence, so every waiting racer reads the same text before the match.
+   */
+  const loadPending = useCallback(async (ch: RealtimeChannel) => {
+    if (fetchingRef.current || pendingRef.current || lobbyRef.current !== ch) return;
+    fetchingRef.current = true;
+    const generation = generationRef.current;
+    try {
+      const twister = await getRandomTongueTwister({ data: {} });
+      if (generation !== generationRef.current || lobbyRef.current !== ch) return;
+      pendingRef.current = twister;
+      setPendingText(twister);
+      if (twister.text.length <= MAX_LOBBY_TEXT) {
+        void ch.track({
+          joinedAt: joinedAtRef.current,
+          waiting: true,
+          name: nameRef.current,
+          text: twister.text,
+        } satisfies LobbyMeta);
+      }
+    } catch {
+      // hostMatch falls back to picking a twister itself.
+    } finally {
+      if (generation === generationRef.current) fetchingRef.current = false;
+    }
+  }, []);
+
   const acceptMatch = useCallback((m: Match) => {
     if (matchRef.current?.roomId === m.roomId) return;
     if (!m.players.some((p) => p.id === myId)) return;
@@ -113,7 +156,7 @@ export function useMatchmaking(displayName?: string) {
     const generation = generationRef.current;
     const simulated = chosen.some((p) => p.botWpm !== undefined);
     try {
-      const twister = await getRandomTongueTwister({ data: {} });
+      const twister = pendingRef.current ?? await getRandomTongueTwister({ data: {} });
       if (generation !== generationRef.current || lobbyRef.current !== ch) return;
       // A real visitor arriving even while the text loads replaces every bot.
       const real = waitingRef.current.slice(0, MAX_PLAYERS);
@@ -202,7 +245,7 @@ export function useMatchmaking(displayName?: string) {
       if (lobbyRef.current !== ch) return;
       const state = ch.presenceState<LobbyMeta>();
       const waiting = Object.entries(state)
-        .map(([id, metas]) => ({ id, name: typeof metas[0]?.name === 'string' ? metas[0].name.slice(0, 40) : undefined, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting }))
+        .map(([id, metas]) => ({ id, name: typeof metas[0]?.name === 'string' ? metas[0].name.slice(0, 40) : undefined, joinedAt: metas[0]?.joinedAt ?? 0, waiting: !!metas[0]?.waiting, text: typeof metas[0]?.text === 'string' ? metas[0].text : undefined }))
         .filter((p) => p.waiting)
         .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
       waitingRef.current = waiting;
@@ -213,8 +256,19 @@ export function useMatchmaking(displayName?: string) {
       ];
       setWaitingPlayers(visible);
       setWaitingCount(visible.length);
+      // The host publishes its pre-picked twister in presence, so everyone
+      // waiting reads the same text before the match is formed.
+      const hostText = waiting[0]?.text;
+      setPendingText((prev) =>
+        prev?.text === hostText
+          ? prev
+          : hostText
+            ? { text: hostText, author: "Tongue twister" }
+            : null,
+      );
       const host = waiting[0]?.id === myId;
       setIsHost(host);
+      if (host && !pendingRef.current) void loadPending(ch);
       if (code || !host) return;
       if (waiting.length < MIN_PLAYERS) { scheduleBots(ch); return; }
       void hostMatch(ch, waiting.slice(0, MAX_PLAYERS).map((p, i) => ({ id: p.id, name: `Guest ${i + 1}` })));
@@ -227,7 +281,7 @@ export function useMatchmaking(displayName?: string) {
         void ch.track({ joinedAt: joinedAtRef.current, waiting: true, name: nameRef.current } satisfies LobbyMeta);
       }
     });
-  }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom, scheduleBots, stopBotArrivals]);
+  }, [myId, acceptMatch, hostMatch, leaveLobby, leaveRoom, loadPending, scheduleBots, stopBotArrivals]);
 
   const startPrivate = useCallback(() => {
     const ch = lobbyRef.current;
@@ -250,5 +304,5 @@ export function useMatchmaking(displayName?: string) {
 
   useEffect(() => () => { leaveLobby(); leaveRoom(); }, [leaveLobby, leaveRoom]);
 
-  return { myId, searching, waitingCount, waitingPlayers, error, match, progress, findRace, cancel, sendProgress, roomCode, isHost, startPrivate };
+  return { myId, searching, waitingCount, waitingPlayers, error, match, progress, findRace, cancel, sendProgress, roomCode, isHost, startPrivate, pendingText };
 }
