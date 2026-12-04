@@ -115,6 +115,36 @@ export type Database = {
         }
         Relationships: []
       }
+      twister_submissions: {
+        Row: {
+          created_at: string
+          id: string
+          text: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          text: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twister_submissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       typeracer_texts: {
         Row: {
           author: string | null

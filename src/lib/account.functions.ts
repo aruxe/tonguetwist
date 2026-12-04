@@ -35,3 +35,9 @@ export const deleteMyAccount = createServerFn({ method: 'POST' }).middleware([re
   const { error } = await supabaseAdmin.auth.admin.deleteUser(context.userId);
   if (error) throw new Error(error.message);
 });
+export const submitTwister = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+.inputValidator((input: { text: string }) => z.object({ text: z.string().trim().min(10).max(500) }).parse(input))
+.handler(async ({ data, context }) => {
+  const { error } = await context.supabase.from('twister_submissions').insert({ text: data.text, user_id: context.userId });
+  if (error) throw new Error(error.message);
+});
