@@ -1,4 +1,5 @@
 import articulationImage from "@/assets/articulation-practice.jpg";
+import classroomImage from "@/assets/classroom-tongue-twisters.jpg";
 import tongueTwistersImage from "@/assets/tongue-twisters-world.jpg";
 
 export const tongueTwistersPost = {
@@ -153,6 +154,79 @@ export const articulationPost = {
       paragraphs: [
         "Articulation practice is about attention, repetition and patience. You do not need to rush, chase a flawless accent or turn every conversation into an exercise. Start with five to ten comfortable minutes a day, choose one thing to focus on and let small improvements build over time.",
         "Your voice is already yours. Practice is simply a way to use it with a little more clarity and confidence.",
+      ],
+    },
+  ],
+};
+
+export const classroomPost = {
+  title: "Practicing Tongue Twisters in the Classroom",
+  description: "Practical tongue-twister activities to help students build pronunciation, speaking confidence and listening skills through playful classroom practice.",
+  date: "December 5, 2026",
+  dateTime: "2026-12-05",
+  category: "For teachers",
+  image: classroomImage,
+  imageAlt: "A teacher and students laughing as they practise tongue twisters together",
+  intro: "A tongue twister can change the mood of a classroom in one sentence. Someone mixes up “she sells” and “seashells,” everyone laughs, and suddenly students who were reluctant to speak want another turn. Behind that playful moment is a useful language exercise: students listen closely, notice individual sounds and practise saying them with greater control.",
+  sections: [
+    {
+      title: "Why tongue twisters belong in language lessons",
+      paragraphs: [
+        "Pronunciation practice can sometimes feel repetitive, especially when students are asked to copy isolated sounds again and again. Tongue twisters put those sounds into a memorable challenge. They give learners a reason to repeat a phrase, slow down and pay attention to what their mouths are doing — without making the activity feel like a test.",
+        "They are also refreshingly simple to use. You need no special materials, and a short twister can work as a five-minute warm-up, a listening activity or a lively end to a lesson. Most importantly, mistakes are expected. When even the teacher gets tangled up, students see that speaking is something to explore rather than something to fear.",
+      ],
+    },
+    {
+      title: "The benefits of practising tongue twisters",
+      paragraphs: [
+        "Clearer pronunciation and articulation. Repeating similar sounds helps students notice small differences in how words are formed. A twister built around “s” and “sh,” for example, encourages learners to listen for the contrast and adjust their tongue and lips deliberately.",
+        "Fluency and speaking confidence. A familiar sentence becomes easier to retrieve and say after a few careful repetitions. Gradually increasing the pace can help students speak more smoothly, while the low-pressure game gives quieter learners a manageable way to use their voices in front of others.",
+        "Focused listening and concentration. Before students can imitate a sound pattern, they need to hear it. Ask the class to identify repeated sounds, compare two similar words or raise a hand when a partner changes a sound. The activity becomes listening practice as well as pronunciation practice.",
+        "A playful relationship with language. Inventing and performing twisters lets students experiment with rhythm, rhyme and alliteration. That curiosity matters: learners who enjoy playing with words often become more willing to try unfamiliar ones.",
+      ],
+    },
+    {
+      title: "How to introduce a tongue twister",
+      paragraphs: [
+        "1. Read it aloud once at a natural, comfortable pace. Keep the written sentence hidden at first and ask students simply to listen. Then read it again and invite them to name any sounds or words they heard repeated.",
+        "2. Show the sentence and choose one sound to investigate. With “She sells seashells by the seashore,” you might underline the “s” and “sh” sounds in different colours. Model each one slowly, without suggesting that a student’s accent is wrong, and let the class watch how your mouth moves.",
+        "3. Practise in small chunks. Try “she sells,” then “seashells,” then “by the seashore.” Speak each chunk together before joining the full sentence. A steady clap or tap can help everyone keep the same rhythm.",
+        "4. Add speed only after the words are clear. The aim is not to produce the fastest, messiest version possible. Ask students to find a pace where they can still hear every sound, then increase it slightly. If the sentence falls apart, slow down and rebuild it.",
+      ],
+    },
+    {
+      title: "Five classroom activities to try",
+      paragraphs: [
+        "Sound detectives. Give pairs a short twister and ask them to circle one repeated sound. One partner reads while the other listens for that sound, then they swap roles. Finish by asking each pair which word combination was trickiest and why.",
+        "Slow-motion to race speed. Display three levels: slow and clear, comfortable conversation pace, and playful race pace. Students move up only when they can complete the sentence accurately. This keeps speed visible without making it the only measure of success.",
+        "Pair coaching. In pairs, one student reads and the other offers one specific, friendly observation: “I heard every word,” or “Let’s try the middle chunk again.” Avoid vague scoring or asking classmates to imitate an error. Swap roles after two attempts so listening and speaking get equal time.",
+        "Group rhythm relay. Small groups pass one chunk of a longer twister around the circle, then say the complete sentence together. Add a simple gesture to each key word or tap the desk on the stressed syllables. Movement can support rhythm, but students should always be free to participate without performing in front of the whole class.",
+        "Twister inventors. Choose a sound and brainstorm words containing it. Groups arrange their favourites into a short, silly sentence, practise it and teach it to another group. For example, a class working on “b” might invent “Big blue birds bounced by the bench.” The result does not need to be profound; it needs to be pronounceable and fun.",
+      ],
+    },
+    {
+      title: "Tips for teachers",
+      paragraphs: [
+        "Choose twisters that suit your students’ age and language level. Young beginners may manage three or four words, while advanced learners can handle longer sentences and less familiar vocabulary. Pre-teach any unknown words so the challenge is pronunciation rather than guessing the meaning.",
+        "Reward accuracy, effort and attentive listening — not just speed. A student who carefully improves one sound has succeeded. Let students practise privately or with a partner before inviting volunteers to share, and never require someone to perform alone. Mistakes should create laughter with the speaker, never at them.",
+        "Be inclusive about different accents and speech patterns. The goal is clearer communication, not making everyone sound identical. If a student has persistent speech difficulty or finds an exercise uncomfortable, adapt the activity and follow appropriate professional guidance rather than drilling the sound.",
+        "Return to the same twisters regularly. A two-minute revisit next week is often more useful than a long session once. Keep a small class collection, let students choose an old favourite and notice together which parts have become easier.",
+      ],
+    },
+    {
+      title: "Four tongue twisters for your next lesson",
+      paragraphs: [
+        "“Red lorry, yellow lorry.” This is a compact warm-up for contrasting “r” and “l.” Start with one colour pair, then alternate. In some accents the final sounds differ naturally, so focus on the target consonants rather than insisting on one exact accent.",
+        "“She sells seashells by the seashore.” Use it for “s” and “sh.” Break it into “she sells,” “seashells” and “by the seashore,” then ask students to listen for where the sound changes.",
+        "“Peter Piper picked a peck of pickled peppers.” This longer classic offers repeated “p” and “k” sounds plus plenty of rhythm. Pre-teach “peck” and “pickled,” then clap the beat before attempting the whole line.",
+        "“How much wood would a woodchuck chuck if a woodchuck could chuck wood?” Try it with older or more confident learners. Split it at “if,” practise “would” and “wood,” and invite students to explain the playful meaning before they race it.",
+      ],
+    },
+    {
+      title: "Learning through play",
+      paragraphs: [
+        "Tongue twisters are more than funny sentences that make students laugh. Used thoughtfully, they are compact pronunciation lessons, listening challenges and confidence-building speaking opportunities. They invite repetition without making every repetition feel the same.",
+        "Start small: choose one accessible twister, model it slowly and give students time to experiment. Celebrate a clear sound, a helpful partner and the courage to try again. When mistakes are an ordinary part of the game, students have more room to find their voices — and that is a useful outcome in any language classroom.",
       ],
     },
   ],

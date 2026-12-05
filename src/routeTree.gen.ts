@@ -20,6 +20,7 @@ import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogArticulationPracticeRouteImport } from './routes/blog.articulation-practice'
+import { Route as BlogClassroomTongueTwistersRouteImport } from './routes/blog.classroom-tongue-twisters'
 import { Route as BlogTongueTwistersRouteImport } from './routes/blog.tongue-twisters'
 import { Route as ApiPublicPronounceRouteImport } from './routes/api/public/pronounce'
 
@@ -78,6 +79,12 @@ const BlogArticulationPracticeRoute =
     path: '/blog/articulation-practice',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogClassroomTongueTwistersRoute =
+  BlogClassroomTongueTwistersRouteImport.update({
+    id: '/blog/classroom-tongue-twisters',
+    path: '/blog/classroom-tongue-twisters',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogTongueTwistersRoute = BlogTongueTwistersRouteImport.update({
   id: '/blog/tongue-twisters',
   path: '/blog/tongue-twisters',
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/unlock': typeof UnlockRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
+  '/blog/classroom-tongue-twisters': typeof BlogClassroomTongueTwistersRoute
   '/blog/tongue-twisters': typeof BlogTongueTwistersRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/pronounce': typeof ApiPublicPronounceRoute
@@ -113,6 +121,7 @@ export interface FileRoutesByTo {
   '/unlock': typeof UnlockRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
+  '/blog/classroom-tongue-twisters': typeof BlogClassroomTongueTwistersRoute
   '/blog/tongue-twisters': typeof BlogTongueTwistersRoute
   '/blog': typeof BlogIndexRoute
   '/api/public/pronounce': typeof ApiPublicPronounceRoute
@@ -129,6 +138,7 @@ export interface FileRoutesById {
   '/unlock': typeof UnlockRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/blog/articulation-practice': typeof BlogArticulationPracticeRoute
+  '/blog/classroom-tongue-twisters': typeof BlogClassroomTongueTwistersRoute
   '/blog/tongue-twisters': typeof BlogTongueTwistersRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/pronounce': typeof ApiPublicPronounceRoute
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/profile'
     | '/blog/articulation-practice'
+    | '/blog/classroom-tongue-twisters'
     | '/blog/tongue-twisters'
     | '/blog/'
     | '/api/public/pronounce'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/profile'
     | '/blog/articulation-practice'
+    | '/blog/classroom-tongue-twisters'
     | '/blog/tongue-twisters'
     | '/blog'
     | '/api/public/pronounce'
@@ -174,6 +186,7 @@ export interface FileRouteTypes {
     | '/unlock'
     | '/_authenticated/profile'
     | '/blog/articulation-practice'
+    | '/blog/classroom-tongue-twisters'
     | '/blog/tongue-twisters'
     | '/blog/'
     | '/api/public/pronounce'
@@ -189,6 +202,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UnlockRoute: typeof UnlockRoute
   BlogArticulationPracticeRoute: typeof BlogArticulationPracticeRoute
+  BlogClassroomTongueTwistersRoute: typeof BlogClassroomTongueTwistersRoute
   BlogTongueTwistersRoute: typeof BlogTongueTwistersRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicPronounceRoute: typeof ApiPublicPronounceRoute
@@ -273,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogArticulationPracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/classroom-tongue-twisters': {
+      id: '/blog/classroom-tongue-twisters'
+      path: '/blog/classroom-tongue-twisters'
+      fullPath: '/blog/classroom-tongue-twisters'
+      preLoaderRoute: typeof BlogClassroomTongueTwistersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/tongue-twisters': {
       id: '/blog/tongue-twisters'
       path: '/blog/tongue-twisters'
@@ -311,6 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UnlockRoute: UnlockRoute,
   BlogArticulationPracticeRoute: BlogArticulationPracticeRoute,
+  BlogClassroomTongueTwistersRoute: BlogClassroomTongueTwistersRoute,
   BlogTongueTwistersRoute: BlogTongueTwistersRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicPronounceRoute: ApiPublicPronounceRoute,

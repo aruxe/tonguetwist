@@ -14,6 +14,9 @@
 # Blog
 - [x] Add a footer-linked blog and first article based on the articulation outline.
 - [x] Review source and available build diagnostics only; no app tests.
+- [x] Write and illustrate the classroom tongue-twisters article.
+- [x] Add the article route and blog-listing entry.
+- [x] Review source and available build diagnostics only; no app tests.
 
 # Public access
 - [x] Remove password checks and screen; keep the old password URL as a redirect.
