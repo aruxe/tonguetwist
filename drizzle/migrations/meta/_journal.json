@@ -50,6 +50,13 @@
       "when": 1796830736886,
       "tag": "0006_twister_voting",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796830880831,
+      "tag": "0007_twister_ballots_for_everyone",
+      "breakpoints": true
     }
   ]
 }

@@ -115,6 +115,39 @@ export type Database = {
         }
         Relationships: []
       }
+      twister_ballots: {
+        Row: {
+          created_at: string
+          id: string
+          is_good: boolean
+          submission_id: string
+          voter_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_good: boolean
+          submission_id: string
+          voter_key: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_good?: boolean
+          submission_id?: string
+          voter_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twister_ballots_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "twister_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       twister_submissions: {
         Row: {
           created_at: string
