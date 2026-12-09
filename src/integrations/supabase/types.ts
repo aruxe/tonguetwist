@@ -119,6 +119,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          status: string
           text: string
           user_id: string
         }
@@ -126,18 +127,60 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          status?: string
           text: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          status?: string
           text?: string
           user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "twister_submissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      twister_votes: {
+        Row: {
+          created_at: string
+          id: string
+          is_good: boolean
+          submission_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_good: boolean
+          submission_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_good?: boolean
+          submission_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twister_votes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "twister_submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "twister_votes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"

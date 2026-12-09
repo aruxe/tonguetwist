@@ -7,6 +7,7 @@ import { useAccount } from "@/components/AccountProvider";
 import { AccountMenu } from "@/components/AccountMenu";
 import { saveRaceResult } from "@/lib/account.functions";
 import { SubmitTwisterCard } from "@/components/SubmitTwisterCard";
+import { VoteTwisterCard } from "@/components/VoteTwisterCard";
 import { Flag, Link2, Mic, RotateCcw, Square, Trophy, AudioLines, Users, Play, LoaderCircle } from "lucide-react";
 import { type Quote } from "@/lib/quotes";
 import { getRandomTongueTwister, reportProblematicTwister } from "@/lib/twisters.functions";
@@ -570,6 +571,7 @@ function Index() {
           </section>
         )}
         <SubmitTwisterCard />
+        <VoteTwisterCard />
       </div>
 
       <SiteFooter />

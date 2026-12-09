@@ -41,3 +41,19 @@ export const submitTwister = createServerFn({ method: 'POST' }).middleware([requ
   const { error } = await context.supabase.from('twister_submissions').insert({ text: data.text, user_id: context.userId });
   if (error) throw new Error(error.message);
 });
+export const getNextVoteTwister = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: votes, error: voteError } = await context.supabase.from('twister_votes').select('submission_id').eq('user_id', context.userId);
+  if (voteError) throw new Error(voteError.message);
+  let query = context.supabase.from('twister_submissions').select('id, text').eq('status', 'voting').neq('user_id', context.userId).order('created_at').limit(1);
+  const ids = (votes ?? []).map(v => v.submission_id);
+  if (ids.length) query = query.not('id', 'in', `(${ids.join(',')})`);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data?.[0] ?? null;
+});
+export const voteTwister = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+.inputValidator((input: { submissionId: string; isGood: boolean }) => z.object({ submissionId: z.string().uuid(), isGood: z.boolean() }).parse(input))
+.handler(async ({ data, context }) => {
+  const { error } = await context.supabase.from('twister_votes').insert({ submission_id: data.submissionId, is_good: data.isGood, user_id: context.userId });
+  if (error && error.code !== '23505') throw new Error(error.message);
+});
