@@ -207,16 +207,16 @@ export function useMatchmaking(displayName?: string) {
       setWaitingPlayers(players);
       setWaitingCount(players.length);
       if (players.length < target) {
-        botTimerRef.current = setTimeout(arrive, 800 + Math.random() * 1800);
+        botTimerRef.current = setTimeout(arrive, 150 + Math.random() * 250);
       } else {
         // Leave a final opportunity for people to join before committing to bots.
         botTimerRef.current = setTimeout(() => {
           if (generation === generationRef.current && lobbyRef.current === ch) void hostMatch(ch, players);
-        }, 2000);
+        }, 400);
       }
     };
     // Wait for presence to synchronize and give real racers first priority.
-    botTimerRef.current = setTimeout(arrive, 4000 + Math.random() * 2000);
+    botTimerRef.current = setTimeout(arrive, 800 + Math.random() * 400);
   }, [myId, hostMatch, stopBotArrivals]);
 
   /** Private rooms (invite code) wait for the host to press start; public lobby auto-starts. */
