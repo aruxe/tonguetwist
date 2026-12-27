@@ -311,7 +311,6 @@ function Index() {
                 <div className="mt-4">
                   <Button
                     variant="gameOutline"
-                    size="icon"
                     onClick={() => pronunciation.selectedIndex === -1 ? pronunciation.stop() : void pronunciation.playTwister()}
                     aria-label={pronunciation.selectedIndex === -1 ? "Stop tongue twister playback" : "Play entire tongue twister"}
                     title={pronunciation.selectedIndex === -1 ? "Stop tongue twister playback" : "Play entire tongue twister"}
@@ -320,6 +319,7 @@ function Index() {
                     {pronunciation.selectedIndex === -1
                       ? pronunciation.loading ? <LoaderCircle className="motion-safe:animate-spin" /> : <Square />
                       : <Play />}
+                    Listen to whole sentence
                   </Button>
                 </div>
               )}
