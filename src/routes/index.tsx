@@ -71,7 +71,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [quote, setQuote] = useState<Quote>({ text: "Find a race to get your tongue twister", author: "Tongue twister" });
+  const [quote, setQuote] = useState<Quote>({ text: "Enter a race to get your tongue twister", author: "Tongue twister" });
   const source = "twisters" as const;
   const [reportedText, setReportedText] = useState<string | null>(null);
   const [confirmReport, setConfirmReport] = useState(false);
@@ -269,7 +269,7 @@ function Index() {
           waiting={
             searching
               ? `Waiting for at least ${MIN_PLAYERS} racers (up to ${MAX_PLAYERS})…`
-              : "Press “Find a race” to join other online racers."
+              : "Press “Enter a race” to join other online racers."
           }
         >
           {showTwister ? (
@@ -442,7 +442,7 @@ function Index() {
               className="h-16 gap-3 px-10 text-lg disabled:opacity-60"
             >
               <Mic className="h-5 w-5" />
-              {connecting ? "Connecting…" : room ? (finished ? "Race friends again" : "Join friends' race") : finished ? "Find another race" : "Find a race"}
+              {connecting ? "Connecting…" : room ? (finished ? "Race friends again" : "Join friends' race") : finished ? "Find another race" : "Enter a race"}
             </Button>
           ) : (
             <Button

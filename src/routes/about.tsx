@@ -30,7 +30,7 @@ export const Route = createFileRoute("/about")({
 const STEPS = [
   {
     title: "Pick your race",
-    body: `Find a race puts you in a race of ${MIN_PLAYERS}–${MAX_PLAYERS} racers. You can also invite friends to your own room.`,
+    body: `Enter a race puts you in a race of ${MIN_PLAYERS}–${MAX_PLAYERS} racers. You can also invite friends to your own room.`,
   },
   {
     title: "Same words. Same challenge.",
