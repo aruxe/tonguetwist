@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sju sjösjuka – kappsegla med tungan</title>
+    <meta
+      name="description"
+      content="Läs tungvrickaren högt. Varje rätt ord driver din båt mot mål. Segla mot vänner eller den som råkar vara i hamn."
+    />
+    <meta property="og:title" content="Sju sjösjuka – kappsegla med tungan" />
+    <meta
+      property="og:description"
+      content="Läs tungvrickaren högt. Varje rätt ord driver din båt mot mål."
+    />
+    <meta name="theme-color" content="#c5e4ee" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/familjen-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body data-view="home">
+    <main id="home">
+      <div class="shore">
+        <h1 aria-label="Sju sjösjuka">
+          <span aria-hidden="true"><i>S</i><i>j</i><i>u</i></span>
+          <span aria-hidden="true"
+            ><i>s</i><i>j</i><i>ö</i><i>s</i><i>j</i><i>u</i><i>k</i><i>a</i></span
+          >
+        </h1>
+        <div class="boarding">
+          <p class="lede">
+            Kappsegling för tungan. Läs ramsan högt, så driver varje rätt ord din båt mot mål.
+          </p>
+          <div class="form">
+            <p id="invited" class="notice" hidden>Du är inbjuden till en privat kappsegling.</p>
+            <p id="no-speech" class="notice" hidden>
+              Din webbläsare kan inte lyssna på tal, så du får skriva ramsan. Med Chrome eller
+              Safari kan du läsa högt.
+            </p>
+            <div class="fields">
+              <label class="field"
+                >Ditt namn
+                <input id="name" maxlength="16" autocomplete="nickname" spellcheck="false" />
+              </label>
+              <fieldset id="lang-pick" class="field">
+                <legend>Ramsor på</legend>
+                <div>
+                  <label><input type="radio" name="lang" value="sv" /><span>svenska</span></label>
+                  <label><input type="radio" name="lang" value="en" /><span>engelska</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="buttons">
+              <button id="go" class="primary">Segla nu</button>
+              <button id="friends">Bjud in vänner</button>
+            </div>
+            <p id="start-status" class="status" role="status"></p>
+          </div>
+        </div>
+      </div>
+      <fieldset class="harbour-wrap">
+        <legend>Välj båt</legend>
+        <div id="harbour"></div>
+      </fieldset>
+      <section class="deep">
+        <dl>
+          <div>
+            <dt>Hoppar du över ett ord</dt>
+            <dd>
+              får du två sekunders tillägg. Snubblar du kränger båten, men du får försöka igen.
+            </dd>
+          </div>
+          <div>
+            <dt>Är hamnen tom</dt>
+            <dd>fylls startfältet på med datorbåtar. De är alltid märkta.</dd>
+          </div>
+          <div>
+            <dt>Ditt tal tolkas av webbläsaren</dt>
+            <dd>
+              I till exempel Chrome skickas ljudet till Googles taltjänst. Den här sajten tar varken
+              emot eller sparar ljud. De andra ser ditt namn, din båt och hur långt du kommit.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <main id="sea" hidden>
+      <header>
+        <span class="mark">Sju sjösjuka</span>
+        <button id="leave" class="quiet">Gå i land</button>
+      </header>
+      <h2 class="sr">Banan</h2>
+      <ol id="lanes"></ol>
+      <div class="script">
+        <p id="count" aria-live="assertive"></p>
+        <p id="twister" class="twister"></p>
+        <div id="type-row" hidden>
+          <label for="typed">Skriv ordet och tryck mellanslag</label>
+          <input
+            id="typed"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+        </div>
+        <p id="heard" class="heard" hidden></p>
+        <div id="results" aria-live="polite"></div>
+        <p id="status" class="status" role="status"></p>
+        <div class="buttons">
+          <button id="start" class="primary" hidden>Starta</button>
+          <button id="again" class="primary" hidden>Segla igen</button>
+          <button id="share" hidden>Kopiera inbjudan</button>
+          <button id="hear" hidden>Lyssna på ramsan</button>
+          <button id="skip" hidden>Hoppa över ordet, +2 s</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
